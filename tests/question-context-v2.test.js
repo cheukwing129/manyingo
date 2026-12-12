@@ -12,7 +12,7 @@ test('standalone questions include the sentence or omitted comparison rather tha
  assert.ok(byId.get('tr1q009').q.includes('青，取之於藍，而青於藍'));
  assert.ok(byId.get('tr2q004').q.includes('句讀之不知，惑之不解'));
  const risks=byId.get('tr4q017').q;assert.ok(risks.includes('秦城恐不可得'));assert.ok(risks.includes('即患秦兵之來'));
- assert.equal(catalog.questions.length,677);assert.equal(catalog.questions.some(q=>q.type==='fill'),false);
+ assert.equal(catalog.questions.length,937);assert.equal(catalog.questions.some(q=>q.type==='fill'),false);
 });
 
 test('essential proper-name notes are visible before answering and do not reveal the tested grammar label',()=>{

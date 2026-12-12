@@ -83,7 +83,12 @@ return{VERSION,fragments,answerOrder,mode,isSelectAndOrder,requiredCount,encode,
   // or every occurrence of a polysemous word in the reading passage.
   const target=part.prompt.match(/^(?:中|中的|中，)?「([^「」]{1,5})」/);
   let reading=escape(part.reading);
-  if(target&&part.reading.split(target[1]).length===2){
+  // For our own short exercises the prompt identifies the exact word(s).
+  const drill=part.reading.startsWith('【閱讀材料】（自擬）')&&part.prompt.match(/問題：(?:句中|甲、乙兩句的|根據上下文，)「([一-鿿]{1,3})」/);
+  if(drill){
+   const mark='<mark class="reading-focus">'+escape(drill[1])+'</mark>';
+   reading=reading.split(drill[1]).join(mark);
+  }else if(target&&part.reading.split(target[1]).length===2){
    const [left,right]=part.reading.split(target[1]);
    reading=escape(left)+'<mark class="reading-focus">'+escape(target[1])+'</mark>'+escape(right);
   }
