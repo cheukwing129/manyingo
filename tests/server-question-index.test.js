@@ -126,7 +126,7 @@ test('exact duplicate-stem audit tracks reviewed reductions',()=>{
  const catalog=loadReviewedCatalog(root);
  const stems=new Map();
  for(const question of catalog.questions){const stem=String(question.q||'').replace(/\s+/g,'').trim();if(stem)stems.set(stem,(stems.get(stem)||0)+1);}
- assert.equal(Array.from(stems.values()).filter(count=>count>1).length,5);
+ assert.equal(Array.from(stems.values()).filter(count=>count>1).length,0);
 });
 
 test('worker prefers bundled reviewed metadata and retains Firestore fallback',()=>{
