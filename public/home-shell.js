@@ -9,7 +9,7 @@ const VIEW_RUNTIME={
  weakness:[...VIEW_RUNTIME_COMMON,'./weakness-panel.js'],
  results:[...VIEW_RUNTIME_COMMON,'./mastery-dashboard.js']
 };
-const STUDY_RUNTIME=['./question-presentation.js','./learning-path.js','./mascot-runtime.js','./feedback-ui.js','./session-summary.js'];
+const STUDY_RUNTIME=['./question-presentation.js','./learning-path.js','./mascot-runtime.js','./feedback-ui.js','./session-summary.js','./skill-evidence-v1.js'];
 const STUDY_PLAN_RUNTIME_STAGES=[
  ['./curriculum-v1.js','./skill-mastery-v1.js','./question-pack-adaptive-01.js','./question-pack-adaptive-02.js','./question-pack-adaptive-03.js','./difficulty-calibration.js'],
  ['./skill-first-plan.js','./question-difficulty.js'],
@@ -86,7 +86,17 @@ function enterStudy(){installStudyStyle();ensureStudyBar();showView('today');con
 function exitStudy(){const changed=document.body.classList.contains(STUDY_CLASS);document.body.classList.remove(STUDY_CLASS);if(quizObserver){quizObserver.disconnect();quizObserver=null}showView('today');refreshTodayPlanHero();if(changed)emitStudyMode(false);return true}
 function focusQuiz(){enterStudy();const quiz=document.getElementById('quiz');if(!quiz)return;requestAnimationFrame(()=>{syncStudyProgress();try{quiz.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){quiz.scrollIntoView()}try{quiz.focus({preventScroll:true})}catch(e){try{quiz.focus()}catch(ignore){}}})}
 function requestViewRuntime(view){const key=normalizeView(view);if(key==='today'||!window.ManjingoEnsureViewRuntime)return Promise.resolve(false);showViewLoading(key);return window.ManjingoEnsureViewRuntime(key).then(result=>{clearViewLoading(key);return result}).catch(error=>{clearViewLoading(key);throw error})}
-function install(){if(shellInstalled)return false;shellInstalled=true;installRuntimeLoader();installUiFoundation();enhancePlayerStatus();enhanceAppNav();ensureStatusShell();ensureAccountBarShell();prepareThemeSwitcher();installStudyStyle();enhanceTodayPlan();installStudyRuntimePrewarm();document.querySelectorAll('[data-home-tab]').forEach(button=>button.addEventListener('click',()=>{const view=button.getAttribute('data-home-tab');if(view!=='today')void requestViewRuntime(view).catch(()=>{});showView(view);scrollViewTop(view)}));const initialView=viewFromHash(location.hash);if(initialView!=='today')void requestViewRuntime(initialView).catch(()=>{});showView(initialView);window.addEventListener('hashchange',()=>{if(!document.body.classList.contains(STUDY_CLASS)){const view=viewFromHash(location.hash);if(view!=='today')void requestViewRuntime(view).catch(()=>{});showView(view);scrollViewTop(view)}});revealHomepageShell();loadStage3Reading();return true}
+function arrangeHome(){
+ const account=document.getElementById('accountBar'),theme=document.getElementById('uiThemeSwitcher');
+ const progress=document.querySelector('.player-status'),today=document.getElementById('homeToday');
+ if(!account||!theme||!today||!progress||!today.after||!account.before)return;
+ const settings=document.createElement('details'),summary=document.createElement('summary');
+ settings.className='home-settings';summary.textContent='帳戶及外觀';
+ account.before(settings);settings.append(summary,account,theme);
+ (document.getElementById('homeResults')||today).after(progress);
+ document.querySelectorAll('[data-home-tab]').forEach(tab=>tab.addEventListener('click',()=>{settings.open=false}));
+}
+function install(){if(shellInstalled)return false;shellInstalled=true;installRuntimeLoader();installUiFoundation();enhancePlayerStatus();enhanceAppNav();ensureStatusShell();ensureAccountBarShell();prepareThemeSwitcher();arrangeHome();installStudyStyle();enhanceTodayPlan();installStudyRuntimePrewarm();document.querySelectorAll('[data-home-tab]').forEach(button=>button.addEventListener('click',()=>{const view=button.getAttribute('data-home-tab');if(view!=='today')void requestViewRuntime(view).catch(()=>{});showView(view);scrollViewTop(view)}));const initialView=viewFromHash(location.hash);if(initialView!=='today')void requestViewRuntime(initialView).catch(()=>{});showView(initialView);window.addEventListener('hashchange',()=>{if(!document.body.classList.contains(STUDY_CLASS)){const view=viewFromHash(location.hash);if(view!=='today')void requestViewRuntime(view).catch(()=>{});showView(view);scrollViewTop(view)}});revealHomepageShell();loadStage3Reading();return true}
 window.ManjingoHomeShell={showView,focusQuiz,viewFromHash,viewHost,showViewLoading,clearViewLoading,requestViewRuntime,enterStudy,exitStudy,emitStudyMode,updateStudyProgress,readQuizProgress,planSummary,refreshTodayPlanHero,enhanceTodayPlan,enhancePlayerStatus,enhanceAppNav,ensureStatusShell,ensureAccountBarShell,prepareThemeSwitcher,revealHomepageShell,scrollViewTop,installUiFoundation,loadStage3Reading,installRuntimeLoader,ensureViewRuntime,prewarmStudyRuntime,ensureStudyRuntime,prewarmStudyPlanRuntime,ensureStudyPlanRuntime,studyPlanRuntimeState,studyStartTimingSnapshot,resetStudySessionSummary,installStudyRuntimePrewarm,ensureDeferredAppRuntime,scheduleDeferredAppRuntime,install};
 if(typeof document!=='undefined'&&typeof document.querySelector==='function')install();
 })();

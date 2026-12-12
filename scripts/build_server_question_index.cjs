@@ -7,8 +7,12 @@ const {loadReviewedCatalog}=require('./reviewed_catalog.js');
 const root=path.join(__dirname,'..');
 const output=path.join(root,'public','server-question-index.js');
 
+// Offline students can still submit selections from the previous revision.
+const legacyChoices=require('./legacy-choice-options.json');
 function questionData(question,catalogVersion){
+ const prior=legacyChoices[question.id];
  return{
+   ...(prior?{previousOptions:prior.retired,previousAnswer:prior.previousAnswer}:{}),
   type:question.type,previousResponseType:question.previousResponseType||null,kpId:question.kpId,textId:question.textId==='CROSS'?null:(question.textId||null),
   options:Array.isArray(question.o)?Array.from(question.o,String):[],answer:question.a==null?'':String(question.a),acceptedAnswers:Array.isArray(question.acceptedAnswers)?question.acceptedAnswers.map(String):[],
   fragments:Array.isArray(question.fragments)?question.fragments.map(item=>({id:String(item.id),text:String(item.text)})):[],answerOrder:Array.isArray(question.answerOrder)?question.answerOrder.map(String):[],modelAnswer:question.modelAnswer||null,reorderMode:question.reorderMode||null,requiredCount:Number.isInteger(question.requiredCount)?question.requiredCount:null,

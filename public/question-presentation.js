@@ -23,8 +23,14 @@
   const text=typeof question==='string'?question:question&&question.q,part=parts(text);
   // Emphasise only the quoted target in the question, never a guessed answer
   // or every occurrence of a polysemous word in the reading passage.
-  const prompt=escape(part.prompt).replace(/「([^「」\n]{1,16})」/g,'<strong class="question-target">「$1」</strong>');
-  return (part.reading?'<span class="question-reading">'+escape(part.reading)+'</span>':'')+'<span class="question-task">'+prompt+'</span>';
+  const target=part.prompt.match(/^(?:中|中的|中，)?「([^「」]{1,5})」/);
+  let reading=escape(part.reading);
+  if(target&&part.reading.split(target[1]).length===2){
+   const [left,right]=part.reading.split(target[1]);
+   reading=escape(left)+'<mark class="reading-focus">'+escape(target[1])+'</mark>'+escape(right);
+  }
+  const prompt=escape(part.prompt).replace(/^中(?=的?「)/,'<span class="sentence-lead">中</span>').replace(/(不正確|不符合|不恰當|不屬於|不適合|有誤)/g,'<strong class="question-negative">$1</strong>').replace(/「([^「」\n]{1,16})」/g,'<strong class="question-target">「$1」</strong>');
+  return (part.reading?'<span class="question-reading">'+reading+'</span>':'')+'<span class="question-task">'+prompt+'</span>';
  }
  return {escape,parts,markup};
 });

@@ -27,6 +27,10 @@ function verify(question,selectedAnswer){
  const selected=String(selectedAnswer==null?'':selectedAnswer);if(!normalize(selected))throw Object.assign(new Error('Selected answer required'),{status:400});
  const options=Array.isArray(question.options)?question.options:Array.isArray(question.o)?question.o:[],normalizedSelected=normalize(selected),normalizedOptions=options.map(normalize);
  // Converted questions retain the old text contract for cached pages and queued answers.
+ const previous=Array.isArray(question.previousOptions)&&question.previousOptions.some(value=>normalize(value)===normalizedSelected);
+ if(previous&&!normalizedOptions.includes(normalizedSelected)){
+  return{version:VERSION,isCorrect:!!question.previousAnswer&&normalize(question.previousAnswer)===normalizedSelected,correctAnswer:question.previousAnswer||accepted[0],selectedAnswer:selected};
+ }
  if(options.length&&!normalizedOptions.includes(normalizedSelected)&&question.previousResponseType!=='fill')throw Object.assign(new Error('Selected answer is not a question option'),{status:400});
  return{version:VERSION,isCorrect:accepted.some(answer=>normalize(answer)===normalizedSelected),correctAnswer:accepted[0],selectedAnswer:selected};
 }
