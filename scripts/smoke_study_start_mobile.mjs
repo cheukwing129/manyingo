@@ -18,13 +18,25 @@ function chromePath(){
   }
   throw new Error('Chrome/Chromium executable not found on runner');
 }
-async function waitJson(path,timeoutMs=12000){
-  const started=Date.now(),url='http://127.0.0.1:9222'+path;
+// Chrome reserves an available port for this profile. A shared runner may
+// already have a different process listening on a fixed port.
+async function waitJson(path,timeoutMs=24000){
+  const started=Date.now();
+  let reason='waiting for Chrome';
+
   while(Date.now()-started<timeoutMs){
-    try{const response=await fetch(url);if(response.ok)return await response.json()}catch(e){}
+    if(chrome.exitCode!==null||chrome.signalCode||launchError)break;
+    try{
+      const match=stderr.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/);
+      const port=match?.[1]||(await readFile(join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0];
+      if(!/^\d+$/.test(port))throw new Error('Chrome has not selected a port yet');
+      const response=await fetch('http://127.0.0.1:'+port+path,{signal:AbortSignal.timeout(1800)});
+      if(response.ok)return await response.json();
+      reason='HTTP '+response.status;
+    }catch(error){reason=error.message}
     await new Promise(resolve=>setTimeout(resolve,100));
   }
-  throw new Error('Chrome DevTools endpoint did not become ready');
+  throw new Error('Chrome startup failed: '+(launchError||chrome.signalCode||chrome.exitCode||reason)+' '+stderr.slice(-1200));
 }
 class Cdp{
   constructor(url){
@@ -398,10 +410,12 @@ const local=localAcceptance?await localServer():null;
 const profile=await mkdtemp(join(tmpdir(),'manyingo-mobile-smoke-'));
 const chrome=spawn(executable,[
   '--headless=new','--no-sandbox','--disable-gpu','--disable-background-networking','--disable-component-update',
-  '--disable-default-apps','--disable-sync','--metrics-recording-only','--no-first-run','--remote-debugging-port=9222',
+  '--disable-default-apps','--disable-sync','--metrics-recording-only','--no-first-run','--remote-debugging-port=0',
   '--user-data-dir='+profile,'--window-size=390,844','about:blank'
 ],{stdio:['ignore','ignore','pipe']});
-let stderr='';chrome.stderr.on('data',chunk=>{stderr+=String(chunk).slice(-4000)});
+let stderr='',launchError='';
+chrome.once('error',error=>{launchError=error.message});
+chrome.stderr.on('data',chunk=>{stderr=(stderr+String(chunk)).slice(-8000)});
 
 let cdp=null;
 const deadline=setTimeout(()=>{console.error('Browser smoke exceeded 120 seconds');chrome.kill('SIGKILL');process.exit(1)},120000);deadline.unref();
