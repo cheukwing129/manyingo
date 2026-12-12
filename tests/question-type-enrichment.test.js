@@ -12,8 +12,8 @@ const sourceQuotation=text=>Array.from(String(text||'').matchAll(/「([^」]+)�
 test('reviewed catalog has the intended response-type balance',()=>{
  const questions=catalog().questions,counts={};
  for(const question of questions)counts[question.type]=(counts[question.type]||0)+1;
- assert.equal(questions.length,937);
- assert.deepEqual(counts,{choice:893,reorder:44});
+ assert.equal(questions.length,1057);
+ assert.deepEqual(counts,{choice:953,reorder:104});
 });
 
 test('converted choice questions offer one reviewed answer and three distractors',()=>{

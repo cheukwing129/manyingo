@@ -6,7 +6,7 @@ const {markup}=require('../public/question-presentation');
 const catalog=loadReviewedCatalog();
 const items=catalog.questions.filter(q=>/^ctx[pfi]/.test(q.id));
 test('260 original exercises reach the normal core with distinct evidence and one accepted answer',()=>{
- assert.equal(catalog.questions.length,937);
+ assert.equal(catalog.questions.length,1057);
  assert.equal(items.length,260);
  assert.equal(new Set(items.map(q=>q.sourceSentenceId)).size,260);
  assert.equal(new Set(items.map(q=>q.q)).size,260);
