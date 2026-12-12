@@ -58,14 +58,14 @@ function loadEntry(page) {
 
 test('cold homepage loads real study and results modules once and retains local learning', async () => {
   const { context: app, requests, values } = loadEntry('index.html');
-  assert.equal(app.ManjingoContent.questions.length, 987);
+  assert.equal(app.ManjingoContent.questions.length, 1087);
   assert.ok(app.ManjingoQuestionRotation);
   assert.equal(app.ManjingoQuestionDifficulty, undefined, 'adaptive work stays off parser startup');
   const selector = app.ManjingoContent.selectQuestionsForPlan, submit = app.ManjingoLocalLearning.submit;
   const rotationMethods = Object.fromEntries(['rank','select','choose'].map(name => [name,app.ManjingoQuestionRotation[name]]));
   const first = app.ManjingoHomeShell.ensureStudyPlanRuntime();
   await Promise.all([first, app.ManjingoHomeShell.ensureStudyPlanRuntime(), app.ManjingoHomeShell.prewarmStudyRuntime()]);
-  assert.equal(app.ManjingoContent.questions.length, 1057);
+  assert.equal(app.ManjingoContent.questions.length, 1157);
   assert.equal(app.ManjingoContent.selectQuestionsForPlan,selector,'skill modules must not replace the catalog selector');
   assert.equal(app.ManjingoLocalLearning.submit,submit,'calibration must not replace submission');
   for (const name of ['rank','select','choose']) assert.equal(app.ManjingoQuestionRotation[name],rotationMethods[name],name+' must stay stable');
@@ -91,7 +91,7 @@ test('cold homepage loads real study and results modules once and retains local 
 
 test('lesson entry provides practice and skill evidence without loading the home runtime', () => {
   const { context: app, requests } = loadEntry('lesson.html');
-  assert.equal(app.ManjingoContent.questions.length, 987);
+  assert.equal(app.ManjingoContent.questions.length, 1087);
   for (const api of ['ManjingoLocalLearning', 'ManjingoLocalLesson', 'ManjingoSkillEvidenceV1', 'ManjingoSkillMasteryV1', 'ManjingoSessionSummary']) assert.ok(app[api], api);
   const question = app.ManjingoContent.questions.find(q => q.type === 'choice');
   const result = app.ManjingoLocalLearning.submit(question.kpId, false, { questionId: question.id, selectedAnswer: 'wrong', correctAnswer: question.a });

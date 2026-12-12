@@ -10,6 +10,7 @@ const UNLOCK_MASTERY=70;
 const STAGE_ORDER=['foundation','word-advanced','syntax','reading','translation','transfer'];
 const TRANSFER_DOMAIN='transfer';
 const NATIVE_KP_SKILLS={
+ kp_read_references:['read.referent-tracking'],
  kp_trans_context_order:['trans.reorder'],
  kp_virtual_nai:['fw.nai'],kp_lex_polysemy:['lex.polysemy'],kp_lex_inference:['lex.context-inference'],
  kp_virtual_hu:['fw.hu'],kp_virtual_qie:['fw.qie'],kp_virtual_yan:['fw.yan'],kp_lex_tongjia:['lex.tongjia'],kp_lex_intentional:['lex.intentional'],kp_lex_semantic_role:['lex.semantic-role'],

@@ -25,7 +25,7 @@ function memoryStorage() {
 
 console.log(`Smoke testing Stage 3 UI at ${baseUrl}`);
 
-const [homepageSource, homeShellSource, themeSource, curriculumSource, diagnosticsSource, diagnosticSyncSource, stage3Source, packSource, passageSetPackSource] = await Promise.all([
+const [homepageSource, homeShellSource, themeSource, curriculumSource, diagnosticsSource, diagnosticSyncSource, stage3Source, packSource, readingSource, passageSetPackSource] = await Promise.all([
   readTextAsset('/', 'homepage'),
   readTextAsset('/home-shell.js', 'home shell asset'),
   readTextAsset('/theme-runtime.js', 'theme runtime asset'),
@@ -34,6 +34,7 @@ const [homepageSource, homeShellSource, themeSource, curriculumSource, diagnosti
   readTextAsset('/stage3-diagnostic-sync.js', 'Stage 3 diagnostic sync asset'),
   readTextAsset('/stage3-reading.js', 'Stage 3 reading asset'),
   readTextAsset('/question-pack-transfer-07.js', 'Stage 3 question pack'),
+  readTextAsset('/question-pack-reading-01.js', 'reading and reference questions'),
   readTextAsset('/question-pack-passage-set-01.js', 'passage-set question pack')
 ]);
 
@@ -72,6 +73,15 @@ check(pack.questions.length === 36, `deployed Stage 3 pack contains ${pack.quest
 check(passageSetPack && passageSetPack.passageSets.length === 6, 'deployed passage-set pack does not contain six texts');
 check(passageSetPack.questions.length === 18, 'deployed passage-set pack does not contain eighteen questions');
 check(typeof stage3.buildPassageSet === 'function', 'deployed Stage 3 runtime is missing grouped passage rotation');
+vm.runInContext(readingSource, context, { filename: 'production/question-pack-reading-01.js' });
+const reading = context.window.ManjingoReadingPack01;
+check(reading.passageSets.length === 20 && reading.questions.length === 100, 'reading pack missing passages or questions');
+for (const [i, set] of reading.passageSets.entries()) {
+  const built = stage3.buildPassageSet(reading.passageSets, reading.questions, i);
+  check(built.passageSet?.id === set.id && built.questions.length === 5, 'invalid reading set ' + set.id);
+  const result = stage3.summarizeResults(built.questions.map(q => ({ skillId: stage3.skillId(q), correct: true })));
+  check(result.rows.some(row => row.skillId === 'read.referent-tracking' && row.correct === 2), 'missing reference score for ' + set.id);
+}
 let passageSetCursor = 0;
 const seenPassageSets = new Set();
 for (let run = 0; run < 6; run += 1) {
