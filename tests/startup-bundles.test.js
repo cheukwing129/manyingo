@@ -33,7 +33,7 @@ test('catalog bundle has no runtime loading side effects during parser startup',
   vm.createContext(context);
   vm.runInContext(read('public/catalog-runtime.js'), context);
   assert.deepEqual(writes, []);
-  assert.equal(context.window.ManjingoContent.questions.length, 1087);
+  assert.equal(context.window.ManjingoContent.questions.length, 1117);
   assert.equal(context.window.ManjingoContent.passageSets.length, 26);
   for (const file of ['public/content-catalog.js','public/question-rotation.js','public/feedback-ui.js','public/home-shell.js',...Object.keys(bundles).map(name=>'public/'+name)]) {
     assert.doesNotMatch(read(file), /(?:document|doc)\.write\(/,file+' must not inject dependencies');
