@@ -18,7 +18,7 @@ test('catalog bundle assembles reviewed packs without requesting extra scripts',
   const context = { window: {}, document: { readyState: 'loading', write(value) { writes.push(value); } } };
   vm.createContext(context);
   vm.runInContext(read('public/catalog-runtime.js'), context);
-  assert.equal(context.window.ManjingoContent.questions.length, 867);
+  assert.equal(context.window.ManjingoContent.questions.length, 987);
   assert.deepEqual(writes, []);
 });
 
@@ -27,7 +27,7 @@ test('browser bundle exposes every reviewed pack before the catalog assembles qu
   vm.createContext(context);
   vm.runInContext(read('public/question-packs-core.js'), context);
   vm.runInContext(read('public/content-catalog.js'), context);
-  assert.equal(context.window.ManjingoContent.questions.length, 867);
+  assert.equal(context.window.ManjingoContent.questions.length, 987);
   assert.equal(context.window.ManjingoContent.passageSets.length, 6);
   assert.ok(context.window.ManjingoContent.questions.some(question => question.id === 'fq022'));
   assert.ok(context.window.ManjingoContent.questions.some(question => question.id === 'rq016'));
