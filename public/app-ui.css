@@ -428,3 +428,32 @@ body .streak-card{padding:20px;margin-top:0;background:var(--ui-surface);overflo
 @keyframes xp-level-celebrate{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
 @media(max-width:370px){.xp-title-list{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.xp-home-growth .xp-track>i{transition:none}.feedback-ui.correct .feedback-xp,.xp-level-up{animation:none}}
+
+/* Keep today's task above account settings and progress on small screens. */
+body.app-nav-ready:not(.study-focus)>.title{height:64px!important;background-size:contain!important;margin:8px auto 12px!important}
+.home-settings{margin:0 auto 14px;text-align:right;font-size:14px;color:var(--ui-ink)}
+.home-settings summary{cursor:pointer;font-weight:700;min-height:36px;line-height:36px}
+.home-settings[open]{padding-bottom:10px;border-bottom:1px solid var(--ui-border)}
+.home-settings #accountBar{text-align:left;margin:6px 0 10px}
+body.study-focus .home-settings{display:none!important}
+body.app-nav-ready:not(.study-focus)>#status.ux-status{float:left;margin:4px 0!important;color:var(--ui-text)}
+body.app-nav-ready:not(.study-focus)>#status:not(.status-local){float:none;margin:auto!important}
+body.app-nav-ready>.home-view{clear:both}
+body.app-nav-ready #plan .plan-title,body.app-nav-ready #plan .today-duration,body.app-nav-ready #plan summary{color:var(--ui-text)!important}
+body.app-nav-ready .player-status{margin-top:18px}
+.question-reading .reading-focus{background:transparent;color:var(--ui-ink);font-weight:800;border-bottom:2px solid #ca932e}
+.question-task .sentence-lead::before{content:"句"}
+.question-negative{color:#a13029;text-decoration:underline;text-underline-offset:.18em}
+.question-reading,.question-task{line-break:strict}
+body.study-focus #homeToday>.reading-drill{display:none!important}
+.reading-drill{margin:14px 0;color:var(--ui-ink);line-height:1.65;font-size:16px;text-align:left}
+.feedback .reading-drill{margin:0;padding:10px 14px;border-top:1px solid var(--ui-border);background:var(--ui-surface,#fff)}
+.reading-drill summary{cursor:pointer;padding:10px 2px;font-weight:750;color:var(--ui-ink)}
+.reading-drill .drill-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.reading-drill button{cursor:pointer;background:var(--ui-surface,#fff);border:1px solid var(--ui-border-strong,#aaa);border-radius:10px;color:var(--ui-ink);padding:8px 12px;font:inherit;min-width:44px;min-height:44px}
+.reading-drill button:disabled{opacity:.55;cursor:default}
+.reading-drill button:focus-visible{outline:3px solid #b58632}
+.reading-drill p{margin:8px 0}
+.skill-awards{font-size:15px;padding:12px 0;color:var(--ui-ink)}
+.skill-awards summary{font-weight:700;cursor:pointer;padding:10px 0}
+.skill-awards p{margin:6px 0}

@@ -51,7 +51,7 @@ function supportingLines(feedback,question,raw){
  return unique(lines);
 }
 function explanation(feedback,question,raw,isCorrect){
- if(question&&question.explanation)return clean(question.explanation);
+ if(question&&question.explanation)return clean(question.rationale&&question.explanation.startsWith(question.rationale)?question.rationale:question.explanation);
  const parsed=explanationFromText(raw);if(parsed)return parsed;
  if(!isCorrect&&question&&question.misconceptionLabel)return '這題考的是「'+clean(question.misconceptionLabel)+'」，先比較各選項在語境中的功能。';
  if(!isCorrect)return '先對照正確答案，再回到題目的語境與判斷規則。';
@@ -76,6 +76,7 @@ function enhance(feedback){
  copy.appendChild(title);copy.appendChild(build('span','feedback-mascot-message',isCorrect?'抓到重點了！':'別灰心，一起看清這一步。'));const xp=metrics.find(line=>line.startsWith('本題 +'));if(xp)copy.appendChild(build('span','feedback-xp',xp.replace('本題 ','')));result.appendChild(mascotFeedback(isCorrect));result.appendChild(copy);result.appendChild(icon);feedback.appendChild(result);
  if(!isCorrect&&answer)feedback.appendChild(build('div','feedback-answer feedback-answer-row','正確答案：'+answer));
  if(why||notes.length){const teaching=isCorrect?build('details','feedback-teaching feedback-teaching-collapsed'):build('div','feedback-teaching');if(isCorrect)teaching.appendChild(build('summary','', '查看解說'));if(why){teaching.appendChild(build('strong','feedback-section-title','為甚麼？'));teaching.appendChild(build('p','feedback-explanation',why))}notes.forEach(line=>teaching.appendChild(build('p','feedback-note',line)));feedback.appendChild(teaching)}
+ if(!isCorrect&&question&&window.ManyingoDrills)window.ManyingoDrills.mount(feedback,question);
  if(metrics.length){const details=build('details','feedback-progress'),summary=build('summary','', '查看學習進度');details.appendChild(summary);const rows=build('div','feedback-progress-rows');metrics.forEach(line=>rows.appendChild(build('span','',line)));details.appendChild(rows);feedback.appendChild(details)}
  const nextText=isCorrect?'下一步：繼續下一題':raw.includes('優先安排複習')?'下一步：這項技能會優先安排複習':'下一步：系統會提高這項技能的複習優先度';feedback.appendChild(build('div','feedback-next',nextText));
  if(isCorrect&&xp&&window.ManjingoXpGrowth)window.ManjingoXpGrowth.decorateAnswer(feedback,Number((xp.match(/\+(\d+)/)||[])[1])||0);
