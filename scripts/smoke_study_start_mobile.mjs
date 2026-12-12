@@ -237,6 +237,8 @@ async function acceptDevice(cdp,metrics){
   await waitFor(cdp,'!!window.ManjingoLocalLearning','reloaded engine');
   check(await evaluate(cdp,'window.ManjingoLocalLearning.getProgress().totalXp')===xp,'reload lost local progress');
   await waitFor(cdp,"!!document.querySelector('#accountBar button')",'account controls');
+  await press(cdp,'.home-settings > summary');
+  await waitFor(cdp,"!!document.querySelector('.home-settings[open] #accountBar button')",'expanded account controls');
   await press(cdp,'#accountBar button');
   await waitFor(cdp,"document.querySelector('#accountBar')?.textContent.includes('Google 登入失敗')&&!document.querySelector('#accountBar button').disabled",'offline Google error recovery');
   check(await evaluate(cdp,'window.ManjingoLocalLearning.getProgress().totalXp')===xp,'login failure changed progress');
