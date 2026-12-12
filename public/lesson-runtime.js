@@ -81,7 +81,7 @@ return{VERSION,fragments,answerOrder,mode,isSelectAndOrder,requiredCount,encode,
   const text=typeof question==='string'?question:question&&question.q,part=parts(text);
   // Emphasise only the quoted target in the question, never a guessed answer
   // or every occurrence of a polysemous word in the reading passage.
-  const target=part.prompt.match(/^(?:中|中的|中，)?「([^「」]{1,5})」/);
+  const target=question?.kpId==="kp_read_references"?part.prompt.match(/問題：「([^」]+)」/):part.prompt.match(/^(?:中|中的|中，)?「([^「」]{1,5})」/);
   let reading=escape(part.reading);
   // For our own short exercises the prompt identifies the exact word(s).
   const drill=part.reading.startsWith('【閱讀材料】（自擬）')&&part.prompt.match(/問題：(?:句中|甲、乙兩句的|根據上下文，)「([一-鿿]{1,3})」/);
