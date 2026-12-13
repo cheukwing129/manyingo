@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const questions=[
- {id:'ad1q001',kpId:'kp_virtual_zhi',textId:'CROSS',type:'choice',difficultyTier:'foundation',q:'「水陸草木之花」中的「之」是甚麼用法？',o:['結構助詞，相當於「的」','代詞，指花','動詞，往／到','賓語前置標誌'],a:'結構助詞，相當於「的」',explanation:'「水陸草木」修飾「花」，「之」連接修飾語和中心語，相當於現代漢語的「的」。'},
+ {id:'ad1q001',kpId:'kp_virtual_zhi',textId:'CROSS',type:'choice',difficultyTier:'foundation',q:'「水陸草木之花」中的「之」是甚麼用法？',o:['結構助詞，譯作「的」','代詞，指水陸上的草木','動詞，譯作「前往」','助詞，標示賓語前置'],a:'結構助詞，譯作「的」',explanation:'「水陸草木」修飾「花」，「之」連接修飾語和中心語，相當於現代漢語的「的」。'},
  {id:'ad1q002',kpId:'kp_virtual_zhi',textId:'CROSS',type:'choice',difficultyTier:'application',q:'「又間令吳廣之次所旁叢祠中」中的「之」最接近甚麼意思？',o:['往／到','的','他','這件事'],a:'往／到',explanation:'「之」後接地點「次所旁叢祠中」，表示前往該處，因此作動詞，意思是「往／到」。'},
  {id:'ad1q003',kpId:'kp_virtual_zhi',textId:'CROSS',type:'choice',difficultyTier:'transfer',q:'依次判斷「何陋之有」「輟耕之壟上」「公與之乘」三句中的「之」，哪項正確？',o:['賓語前置標誌／動詞／代詞','結構助詞／代詞／動詞','代詞／結構助詞／語氣詞','動詞／賓語前置標誌／結構助詞'],a:'賓語前置標誌／動詞／代詞',explanation:'「何陋之有」的「之」協助形成賓語前置；「之壟上」是「到田壟上」；「公與之乘」的「之」指代人物。'},
 
@@ -21,9 +21,9 @@ const questions=[
  {id:'ad1q014',kpId:'kp_virtual_qi',textId:'CROSS',type:'choice',difficultyTier:'application',q:'「其真無馬邪？」中的「其」主要表達甚麼語氣？',o:['反問，可譯作「難道」','肯定，可譯作「一定」','祈使，可譯作「請」','所有，可譯作「他的」'],a:'反問，可譯作「難道」',explanation:'「其……邪」在此形成反問，意思是「難道真的沒有千里馬嗎？」。'},
  {id:'ad1q015',kpId:'kp_virtual_qi',textId:'CROSS',type:'choice',difficultyTier:'transfer',q:'「其真無馬邪？其真不知馬也。」前後兩個「其」的作用依次是？',o:['反問／推測','代詞／代詞','推測／反問','所有／假設'],a:'反問／推測',explanation:'第一個「其」配合「邪」表示反問「難道」；第二個轉入作者判斷，表示推測「大概／恐怕」。'},
 
- {id:'ad1q016',kpId:'kp_virtual_ze',textId:'CROSS',type:'choice',difficultyTier:'foundation',q:'「學而不思則罔，思而不學則殆」兩句結構相同。兩個「則」都可以換成哪個詞？',o:['就／便','但是','因為','即使'],a:'就／便',explanation:'前句由「學而不思」引出「罔」，後句由「思而不學」引出「殆」。兩個「則」都承接前面的情況，引出結果。'},
+ {id:'ad1q016',kpId:'kp_virtual_ze',textId:'CROSS',type:'choice',difficultyTier:'foundation',q:'「學而不思則罔，思而不學則殆」兩句結構相同。兩個「則」都可以換成哪個詞？',o:['就','卻','因為','即使'],a:'就',explanation:'前句由「學而不思」引出「罔」，後句由「思而不學」引出「殆」。兩個「則」都承接前面的情況，引出結果。'},
  {id:'ad1q017',kpId:'kp_virtual_ze',textId:'CROSS',type:'choice',difficultyTier:'application',q:'「居廟堂之高則憂其民」中的「則」主要作用是？',o:['由前項情況引出後項結果','由前項事實轉入相反情況','把前後兩種處境加以比較','引出使前項情況發生的原因'],a:'由前項情況引出後項結果',explanation:'處在朝廷高位這一情況下，便憂念百姓；「則」連接前項情況與後項反應。'},
- {id:'ad1q018',kpId:'kp_virtual_ze',textId:'CROSS',type:'choice',difficultyTier:'transfer',q:'比較「學而不思則罔」與「此則岳陽樓之大觀也」，兩個「則」的功能有何不同？',o:['前者引出結果，後者用於判定／強調「就是」','前者表轉折，後者表比較','兩者都只表示「如果」','兩者都表示被動'],a:'前者引出結果，後者用於判定／強調「就是」',explanation:'第一句的「則」相當於「就」，引出結果；第二句的「則」接近「就是」，強調眼前景象就是岳陽樓的雄偉景觀。'},
+ {id:'ad1q018',kpId:'kp_virtual_ze',textId:'CROSS',type:'choice',difficultyTier:'transfer',q:'比較「學而不思則罔」與「此則岳陽樓之大觀也」，兩個「則」的功能有何不同？',o:['前者引出結果，後者表示判斷','前者表示判斷，後者引出結果','前者引出條件，後者表示轉折','前者表示轉折，後者引出條件'],a:'前者引出結果，後者表示判斷',explanation:'第一句的「則」相當於「就」，引出結果；第二句的「則」接近「就是」，強調眼前景象就是岳陽樓的雄偉景觀。'},
 
  {id:'ad1q019',kpId:'sx_001',textId:'CROSS',type:'choice',difficultyTier:'foundation',q:"【閱讀材料】輔助註釋：南陽是地名；劉子驥是人名；士＝讀書人。\n\n問題：若把「南陽劉子驥，高尚士也」譯成「南陽的劉子驥是一位品格高尚的讀書人」，補出「是」字反映原句屬於哪種句式？",o:['判斷句','被動句','省略句','賓語前置'],a:'判斷句',sourceSentenceId:"sentence:南陽劉子驥高尚士也",explanation:'句子是在判定劉子驥的身分和性質，即「劉子驥是高尚之士」，所以是判斷句。'},
  {id:'ad1q020',kpId:'sx_001',textId:'CROSS',type:'choice',difficultyTier:'application',q:'「此則岳陽樓之大觀也」的核心句式是？',o:['判斷句','被動句','疑問句','省略句'],a:'判斷句',explanation:'全句建立「此＝岳陽樓之大觀」的判定關係，句末「也」亦有助表明判斷語氣。'},
@@ -39,7 +39,7 @@ const questions=[
 
  {id:'ad1q028',kpId:'sx_005',textId:'CROSS',type:'choice',difficultyTier:'foundation',q:'「一鼓作氣，再而衰，三而竭」中，「再」「三」之後省略了甚麼？',o:['鼓','氣','戰','人'],a:'鼓',explanation:'「再而衰，三而竭」承接前文「一鼓作氣」，完整理解是第二次擊鼓士氣衰、第三次擊鼓士氣竭。'},
  {id:'ad1q029',sourceSentenceId:"sentence:問今是何世乃不知有漢",kpId:'sx_005',textId:'CROSS',type:'choice',difficultyTier:'application',q:'【閱讀材料】人物註：「此人」指來到桃花源的漁人。\n「村中聞有此人，咸來問訊。自云：先世避秦時亂，率妻子邑人來此絕境，不復出焉，遂與外人間隔。問今是何世，乃不知有漢，無論魏、晉。」\n\n問題：「問今是何世，乃不知有漢」主要省略了哪個主語？',o:['桃花源中人／村中人','來到村裏的漁人','當年避秦的先祖','後來派人尋訪的太守'],a:'桃花源中人／村中人',explanation:'「村中……咸來問訊」先交代村人發問；「自云」述說村人的來歷，「與外人間隔」解釋他們不知道外界朝代。因此「問」「不知」都承接村中人，不是外來的漁人。'},
- {id:'ad1q030',kpId:'sx_005',textId:'CROSS',type:'choice',difficultyTier:'transfer',q:'下列哪一句主要要靠補出省略的主語，才能完整理解語意？',o:['便舍船，從口入','何陋之有','戰於長勺','徒見欺'],a:'便舍船，從口入',explanation:'《桃花源記》承接前文可補出「漁人便舍船，從口入」；其餘三句主要分別涉及賓語前置、狀語後置和被動。'},
+ {id:'ad1q030',kpId:'sx_005',textId:'CROSS',type:'choice',difficultyTier:'transfer',q:'下列哪一句省略了主語，須從上文判斷主語是誰？',o:['便舍船，從口入','吾誰與歸','公與之戰於長勺','臣誠恐見欺於王'],a:'便舍船，從口入',explanation:'「舍船」和「入」都沒有寫出誰在行動，承接上文可補「漁人」。其餘三句已有主語「吾」「公」「臣」。末句的「臣」雖是受事者，仍是句子的主語。'},
 
  {id:'ad1q031',kpId:'sx_006',textId:'CROSS',type:'choice',difficultyTier:'foundation',q:'「何陋之有」還原為較接近現代漢語的語序是？',o:['有何陋','何有陋','陋有何','有陋之何'],a:'有何陋',explanation:'疑問代詞「何」作「有」的賓語而前置，「之」是賓語前置的標誌，還原後是「有何陋」。'},
  {id:'ad1q032',kpId:'sx_006',textId:'CROSS',type:'choice',difficultyTier:'application',q:'「忌不自信」中的「自」為甚麼放在「信」之前？',o:['否定句中代詞作賓語前置','因為「自」是主語','因為這是被動句','因為省略了謂語'],a:'否定句中代詞作賓語前置',explanation:'「自」是「信」的賓語，在否定句中代詞賓語常前置；句意是「鄒忌不相信自己」。'},
