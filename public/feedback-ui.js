@@ -30,7 +30,7 @@ function sliceLabel(text,label,nextLabels){
  return clean(source.slice(from,end));
 }
 function explanationFromText(text){return sliceLabel(text,'為甚麼？',['你可能混淆了：','判斷提示：','相似例子：','概念掌握度：','下一步：'])}
-function parseCorrectAnswer(text){return sliceLabel(text,'正確答案：',['為甚麼？','你可能混淆了：','判斷提示：','相似例子：','概念掌握度：','下一步：'])}
+function parseCorrectAnswer(text){return sliceLabel(text,String(text).includes('參考譯文：')?'參考譯文：':'正確答案：',['為甚麼？','你可能混淆了：','判斷提示：','相似例子：','概念掌握度：','下一步：'])}
 function metricLines(text){
  const raw=clean(text),lines=[];
  const concept=raw.match(/概念(?:掌握度)?[： ]+([0-9]{1,3}%)/);if(concept)lines.push('概念掌握度 '+concept[1]);
@@ -69,12 +69,12 @@ function enhance(feedback){
  if(!feedback||!feedback.classList||!feedback.classList.contains('feedback'))return false;
  const raw=clean(feedback.textContent);if(!raw)return false;
  if(feedback.dataset.feedbackUi==='1'&&feedback.dataset.feedbackRendered===raw)return false;
- const isCorrect=feedback.classList.contains('correct'),question=questionFor(feedback),answer=question?clean(question.a):parseCorrectAnswer(raw),why=explanation(feedback,question,raw,isCorrect),notes=supportingLines(feedback,question,raw),metrics=metricLines(raw);
+ const isCorrect=feedback.classList.contains('correct'),question=questionFor(feedback),translation=question?question.type==='reorder':raw.includes('參考譯文：'),answer=translation?clean(question?.modelAnswer||window.ManjingoReorderQuestionV1?.modelAnswer(question)||parseCorrectAnswer(raw)):question?clean(question.a):parseCorrectAnswer(raw),why=explanation(feedback,question,raw,isCorrect),notes=supportingLines(feedback,question,raw),metrics=metricLines(raw);
  feedback.dataset.feedbackUi='1';feedback.classList.add('feedback-ui');feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');feedback.innerHTML='';
  installMascotStyle();
  const result=build('div','feedback-result'),icon=build('span','feedback-result-icon',isCorrect?'✓':'×'),copy=build('div','feedback-result-copy'),title=build('strong','feedback-result-title',isCorrect?'答對了':'這題答錯了');
  copy.appendChild(title);copy.appendChild(build('span','feedback-mascot-message',isCorrect?'抓到重點了！':'別灰心，一起看清這一步。'));const xp=metrics.find(line=>line.startsWith('本題 +'));if(xp)copy.appendChild(build('span','feedback-xp',xp.replace('本題 ','')));result.appendChild(mascotFeedback(isCorrect));result.appendChild(copy);result.appendChild(icon);feedback.appendChild(result);
- if(!isCorrect&&answer)feedback.appendChild(build('div','feedback-answer feedback-answer-row','正確答案：'+answer));
+ if(!isCorrect&&answer)feedback.appendChild(build('div','feedback-answer feedback-answer-row',(translation?'參考譯文：':'正確答案：')+answer));
  if(why||notes.length){const teaching=isCorrect?build('details','feedback-teaching feedback-teaching-collapsed'):build('div','feedback-teaching');if(isCorrect)teaching.appendChild(build('summary','', '查看解說'));if(why){teaching.appendChild(build('strong','feedback-section-title','為甚麼？'));teaching.appendChild(build('p','feedback-explanation',why))}notes.forEach(line=>teaching.appendChild(build('p','feedback-note',line)));feedback.appendChild(teaching)}
  if(!isCorrect&&question&&window.ManyingoDrills)window.ManyingoDrills.mount(feedback,question);
  if(metrics.length){const details=build('details','feedback-progress'),summary=build('summary','', '查看學習進度');details.appendChild(summary);const rows=build('div','feedback-progress-rows');metrics.forEach(line=>rows.appendChild(build('span','',line)));details.appendChild(rows);feedback.appendChild(details)}

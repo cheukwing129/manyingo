@@ -70,13 +70,28 @@ const translations=[
  ['縣令見民爭水，召而諭之。','與其相爭，孰若共鑿一井','你們與其','互相爭奪','何不','合力挖一口井呢','為何要分頭','填平那口井呢','「與其……孰若……」用反問比較兩種做法，說話人贊成後者'],
  ['師見生好問而不思，戒之。','學而不思，何益之有','只顧學習','卻不思考','又有','甚麼好處呢','卻不發問','甚麼害處呢','「而」表轉折，「何益之有」還原為「有何益」，反問表示沒有好處']
 ];
+// Alternate orders keep the same four fragments and the original event sequence.
+const alternatives={
+ 31:['b|c|a|d','地點可以放在句首，例如「在小溪旁，孩子玩耍」。'],
+ 33:['b|c|a|d','「在山上的寺院裏」也可以放在句首，先交代留宿地點。'],
+ 35:['b|c|a|d','先說「用井裏的水」，再交代農夫做甚麼，也能表達所用的水源。'],
+ 38:['b|c|a|d','「用新茶」可以放在「我」之前，強調回贈的物品。'],
+ 41:['b|a|c|d','也可先說「聽到母親的呼喚」，再交代孩子的行動。'],
+ 49:['b|a|c|d','「載客人過河」可以先說，接着用「船夫卻沒有」帶出轉折。'],
+ 50:['b|a|c|d','「知道孩子的住處後」是時間短語，也可放在「村民」之前。'],
+ 51:['b|c|a|d','「直到傍晚」可放在句首，「才」仍須緊接在「回來」之前。'],
+ 52:['b|a|c|d','「孩子」可放在「雖然」前，也可放在「卻」前，兩部分說的是同一個人。'],
+ 54:['b|a|c|d','也可先說「循着聲音走去」，再點明發現清泉的人是旅客。']
+};
 translations.forEach(([context,line,a,b,c,d,x,y,why],i)=>{
  const secondary=['lexical-fidelity','function-word','function-word','lexical-fidelity','supplement','function-word'][Math.floor(i/10)];
  const end=/[乎哉]$|何往$|何以度日$|與誰偕行$|誰信$|孰若共鑿一井$|何益之有$/.test(line)?'？':'。';
  const pause=[7,8,41,44,47,49,50,52,53,54,56,57,58,59,60].includes(i+1)?'，':'';
  questions.push({...base('trc',i,'kp_trans_context_order',['trans.reorder','trans.'+secondary]),type:'reorder',reorderMode:'select-and-order',
- passageText:'（自擬）'+context+line+end,targetText:line+end,q:'依原文分句次序，選出4個詞組，翻譯「'+line+'」。'+([11,12,31,33,34,35,38].includes(i+1)?'請以「'+a+'」開首。':''),
- fragments:[a,b,c,d,x,y].map((text,j)=>({id:'abcdef'[j],text})),answerOrder:['a','b','c','d'],requiredCount:4,modelAnswer:a+b+pause+c+d+end,explanation:why+'。'});
+ passageText:'（自擬）'+context+line+end,targetText:line+end,q:'依原文分句次序，選出4個詞組，翻譯「'+line+'」。'+([11,12,34].includes(i+1)?'請以「'+a+'」開首。':''),
+ fragments:[a,b,c,d,x,y].map((text,j)=>({id:'abcdef'[j],text})),answerOrder:['a','b','c','d'],requiredCount:4,modelAnswer:a+b+pause+c+d+end,
+ ...(alternatives[i+1]?{acceptedAnswers:[alternatives[i+1][0]]}:{}),
+ explanation:why+'。'+(alternatives[i+1]?.[1]||'')});
 });
 // Each block has a distinct task. Explain the syntactic evidence, not just the label.
 const blocks=[

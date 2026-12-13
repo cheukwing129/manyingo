@@ -25,8 +25,9 @@ function memoryStorage() {
 
 console.log(`Smoke testing Stage 3 UI at ${baseUrl}`);
 
-const [homepageSource, homeShellSource, themeSource, curriculumSource, diagnosticsSource, diagnosticSyncSource, stage3Source, packSource, readingSource, passageSetPackSource] = await Promise.all([
+const [homepageSource, reorderSource, homeShellSource, themeSource, curriculumSource, diagnosticsSource, diagnosticSyncSource, stage3Source, packSource, readingSource, passageSetPackSource] = await Promise.all([
   readTextAsset('/', 'homepage'),
+  readTextAsset('/reorder-question.js', 'translation grading'),
   readTextAsset('/home-shell.js', 'home shell asset'),
   readTextAsset('/theme-runtime.js', 'theme runtime asset'),
   readTextAsset('/curriculum-v1.js', 'curriculum asset'),
@@ -50,6 +51,7 @@ vm.createContext(context);
 vm.runInContext(curriculumSource, context, { filename: 'production/curriculum-v1.js' });
 vm.runInContext(diagnosticsSource, context, { filename: 'production/stage3-diagnostics.js' });
 vm.runInContext(diagnosticSyncSource, context, { filename: 'production/stage3-diagnostic-sync.js' });
+vm.runInContext(reorderSource, context, { filename: 'production/reorder-question.js' });
 vm.runInContext(stage3Source, context, { filename: 'production/stage3-reading.js' });
 vm.runInContext(packSource, context, { filename: 'production/question-pack-transfer-07.js' });
 vm.runInContext(passageSetPackSource, context, { filename: 'production/question-pack-passage-set-01.js' });
@@ -82,6 +84,11 @@ for (const [i, set] of reading.passageSets.entries()) {
   const result = stage3.summarizeResults(built.questions.map(q => ({ skillId: stage3.skillId(q), correct: true })));
   check(result.rows.some(row => row.skillId === 'read.referent-tracking' && row.correct === 2), 'missing reference score for ' + set.id);
 }
+const translation = passageSetPack.questions.find(q => q.id === 'psq006');
+check(translation && stage3.answerCorrect(translation, 'a|b|c|d|e'), 'canonical translation rejected');
+check(stage3.answerCorrect(translation, 'a|b|d|c|e'), 'reviewed parallel phrase order rejected');
+check(!stage3.answerCorrect(translation, 'a|b|d|c|f'), 'translation distractor accepted');
+console.log('✓ deployed translation grading accepts both reviewed orders and rejects a distractor');
 let passageSetCursor = 0;
 const seenPassageSets = new Set();
 for (let run = 0; run < 6; run += 1) {
