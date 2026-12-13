@@ -151,6 +151,9 @@ async function answerVisible(cdp,mode,wrong){
   }
   const feedback=lesson?'#lessonFeedback':stage3?'#stage3Feedback .stage3-feedback':'#feedback',next=lesson?'#lessonNext':stage3?'#stage3Next':'#next';
   await waitFor(cdp,`document.querySelector(${JSON.stringify(feedback)})?.classList.contains(${JSON.stringify(wrong?'wrong':'correct')})&&document.querySelector(${JSON.stringify(next)})?.disabled===false`,'answer feedback and enabled Next');
+  if(q.type==='choice'&&wrong){
+    await waitFor(cdp,`document.querySelectorAll(${JSON.stringify(feedback+' .feedback-method')}).length===1`,'one reading strategy after wrong answer '+mode);
+  }
   return q;
 }
 // Measure the control without scrolling it into view: feedback must not move it.
@@ -165,7 +168,11 @@ async function stableAction(cdp,selector,before,label){
 }
 async function expandedFeedback(cdp,host,next){
   const details=await evaluate(cdp,`Array.from(document.querySelectorAll(${JSON.stringify(host+' details')})).map((e,index)=>({index,open:e.open}))`);
-  for(const item of details)if(!item.open)await press(cdp,host+' details:nth-of-type('+(item.index+1)+') > summary');
+  for(const item of details)if(!item.open){
+    const selector=host+' [data-smoke-summary="'+item.index+'"]';
+    await evaluate(cdp,`document.querySelectorAll(${JSON.stringify(host+' details')})[${item.index}].querySelector('summary').dataset.smokeSummary="${item.index}"`);
+    await press(cdp,selector);
+  }
   await evaluate(cdp,"window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
   const geometry=await actionGeometry(cdp,next);
   const bottom=await evaluate(cdp,`document.querySelector(${JSON.stringify(host)}).getBoundingClientRect().bottom`);

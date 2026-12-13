@@ -457,3 +457,11 @@ body.study-focus #homeToday>.reading-drill{display:none!important}
 .skill-awards{font-size:15px;padding:12px 0;color:var(--ui-ink)}
 .skill-awards summary{font-weight:700;cursor:pointer;padding:10px 0}
 .skill-awards p{margin:6px 0}
+
+/* Keep short, actionable feedback visible at the learner's chosen text size. */
+.feedback-ui.wrong .feedback-teaching{overflow-wrap:anywhere;text-align:left}
+.feedback-ui.wrong .feedback-section-title,.feedback-ui.wrong .feedback-explanation,:is(.feedback-ui,.stage3-feedback) .feedback-method{font-size:max(14px,.95rem);line-height:1.65}
+:is(.feedback-ui,.stage3-feedback) .feedback-method{margin:10px 0 0;padding-inline-start:10px;border-inline-start:3px solid var(--ui-border);color:var(--ui-text);font-weight:500}
+.feedback-method strong{display:block;color:var(--ui-ink)}
+.feedback-more>summary{cursor:pointer;color:var(--ui-text);font-weight:700;font-size:max(14px,.9rem);padding:10px 0}
+.feedback-more[open]{margin-bottom:12px}
