@@ -21,7 +21,10 @@ function verify(question,selectedAnswer){
   const definition=reorderDefinition(question),selected=String(selectedAnswer==null?'':selectedAnswer),selectedOrder=selected.split('|').map(value=>value.trim()).filter(Boolean);
   if(selectedOrder.length!==definition.requiredCount||new Set(selectedOrder).size!==selectedOrder.length||selectedOrder.some(id=>!definition.ids.includes(id)))throw Object.assign(new Error(definition.selectMode?'Reorder answer must use the required number of unique question fragments':'Reorder answer must use every question fragment exactly once'),{status:400});
   const byId=new Map(definition.fragments.map(item=>[item.id,item.text])),correctAnswer=String(question.modelAnswer||definition.answerOrder.map(id=>byId.get(id)||'').join(''));
-  return{version:VERSION,isCorrect:selectedOrder.every((id,index)=>id===definition.answerOrder[index]),correctAnswer,selectedAnswer:selected};
+  const primary=selectedOrder.every((id,index)=>id===definition.answerOrder[index]);
+  // Only reviewed permutations of the same words can qualify as alternatives.
+  const alternate=Array.isArray(question.acceptedAnswers)&&selectedOrder.every(id=>definition.answerOrder.includes(id))&&question.acceptedAnswers.includes(selectedOrder.join('|'));
+  return{version:VERSION,isCorrect:primary||alternate,correctAnswer,selectedAnswer:selected};
  }
  const accepted=acceptedAnswers(question);if(!accepted.length)throw Object.assign(new Error('Question has no authoritative answer'),{status:500});
  const selected=String(selectedAnswer==null?'':selectedAnswer);if(!normalize(selected))throw Object.assign(new Error('Selected answer required'),{status:400});
