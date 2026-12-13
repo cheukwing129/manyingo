@@ -123,6 +123,7 @@ function startChallenge(){
  writeState({...state,cursors:built.nextCursors,runs:state.runs+1});session={mode:'mixed',passageSet:null,questions:built.questions,index:0,attempts:[],answered:false};renderQuestion();scrollHost(host);return true;
 }
 function renderQuestion(){
+ if(!root.ManjingoFeedbackUI)root.ManjingoHomeRuntime?.prewarmStudy?.()?.catch(()=>{});
  const host=ensureHost();if(!host||!session)return false;if(session.index>=session.questions.length){renderSummary();return true;}
  const question=session.questions[session.index],meta=skillMeta(skillId(question)),position=session.index+1,total=session.questions.length,percent=Math.round(position/total*100),set=session.passageSet||root.ManjingoContent?.passageSets?.find(s=>s.id===question.passageSetId),passage=set&&set.passageText||question.passageText||'',title=set&&set.title||'閱讀材料',source=set&&set.source||'',prompt=question.prompt||String(question.q||'').replace(/^【閱讀材料】[\s\S]*?\n\n問題：/,'');session.answered=false;questionStartedAt=Date.now();
  host.innerHTML='<div class="stage3-question-motion"><div class="stage3-progress"><strong>'+position+' / '+total+' · '+esc(meta.label)+'</strong><div class="stage3-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'"><i style="width:'+percent+'%"></i></div></div><details class="stage3-passage" open><summary>'+esc(title)+(source?'<span class="stage3-source">'+esc(source)+'</span>':'')+'</summary><div>'+highlightedPassage(passage,question.targetText)+'</div></details><div class="stage3-prompt">'+esc(prompt)+'</div><div id="stage3Options">'+(question.type==='choice'&&Array.isArray(question.o)?question.o:[]).map((option,index)=>'<button class="stage3-option" type="button" data-stage3-option="'+index+'">'+esc(option)+'</button>').join('')+'</div><div id="stage3Feedback" aria-live="polite"></div></div><div class="question-footer stage3-footer"><div class="question-actions"><button class="action stage3-next" id="stage3Next" type="button" disabled>'+(position>=total?'查看能力表現':'下一題')+'</button></div></div>';
@@ -137,6 +138,23 @@ function answerValue(selected,optionIndex){
  buttons.forEach((button,index)=>{button.disabled=true;const value=options[index];if(String(value)===String(question.a))button.classList.add('correct');else if(index===optionIndex&&!correct)button.classList.add('wrong');});
  session.attempts.push({questionId:String(question.id),skillId:skillId(question),correct,prompt:String(question.prompt||question.q||''),modelAnswer:answerModel(question),explanation:String(question.explanation||'')});recordLocal(question,correct,selected);refreshPlayerStatus();void recordCloud(question,correct,selected);
  const feedback=root.document.getElementById('stage3Feedback'),answerNote=!correct&&question.type==='reorder'?'<br>參考譯文：'+esc(answerModel(question)):'';if(feedback)feedback.innerHTML='<div class="stage3-feedback '+(correct?'correct':'wrong')+'">'+(correct?'答對了。':'這題未答對。')+answerNote+' '+esc(question.explanation||'')+'</div>';
+ if(feedback&&!correct&&question.type==='choice'){
+  const panel=feedback.querySelector?.('.stage3-feedback');
+  const addCoach=()=>{
+   if(!panel?.isConnected||panel.querySelector('.feedback-method'))return;
+   const ui=root.ManjingoFeedbackUI,guide=ui?.choiceCoach?.(question,selected);
+   if(!guide)return;
+   const diagnostic=panel.querySelector('.stage3-diagnostic-note');
+   panel.textContent='正確答案：'+question.a;
+   const teaching=root.document.createElement('div');
+   teaching.className='feedback-teaching';
+   ui.appendCoach(teaching,guide,selected,question.explanation);
+   panel.appendChild(teaching);
+   if(diagnostic)panel.appendChild(diagnostic);
+  };
+  if(root.ManjingoFeedbackUI)addCoach();
+  else root.ManjingoHomeRuntime?.prewarmStudy?.()?.then(addCoach).catch(()=>{});
+ }
  const next=root.document.getElementById('stage3Next');if(next){next.disabled=false;next.addEventListener('click',()=>{session.index+=1;renderQuestion();});}return correct;
 }
 function renderSummary(){
