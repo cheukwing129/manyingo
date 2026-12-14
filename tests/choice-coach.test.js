@@ -25,7 +25,7 @@ test('choice feedback follows the selected text after shuffling and never coache
   }
  }
  assert.equal(total,3249);
- assert.equal(focused,1041);
+ assert.equal(focused,1374);
 });
 test('a half-correct pair isolates only the missed sentence',()=>{
  const q=byId('ctxp024');
@@ -108,4 +108,23 @@ test('sentence choices cite the selected sentence and changed wording falls back
  }
  assert.match(choiceCoach(byId('tr5q008'),'比；從').reason,/來源.*深淺/);
  assert.match(choiceCoach(byId('tr3q003'),'成為').reason,/意譯.*動詞/);
+});
+test('all fourteen tagged particles have distinct feedback and the remaining eight survive every shuffle',()=>{
+ const tagged=questions.filter(q=>q.type==='choice'&&q.skillIds.some(s=>s.startsWith('fw.')));
+ assert.equal(tagged.length,228);
+ for(const q of tagged){
+  const guides=q.o.filter(v=>v!==q.a).map(v=>choiceCoach(q,v));
+  assert.ok(guides.every(g=>g.reason&&g.clue&&g.method),q.id);
+  assert.equal(new Set(guides.map(g=>g.reason)).size,3,q.id);
+ }
+ const items=tagged.filter(q=>q.skillIds.some(s=>/^fw\.(nai|ze|zhe|suo|ye|hu|qie|yan)$/.test(s)));
+ items.push(byId('ad1q021'));
+ assert.equal(items.length,112);
+ for(const q of items)for(const o of orders(q.o))for(const selected of o){
+  assert.deepEqual(choiceCoach({...q,o},selected),choiceCoach(q,selected),q.id);
+ }
+ for(const [id,v,re] of [
+  ['tr2q013','才',/五日是齋戒持續/],['tr2q017','只',/何時設禮/],
+  ['ctxf078','從那裏',/從洞穴出發/],['tr7q014','怎麼樣',/土地的來源/]
+ ])assert.match(choiceCoach(byId(id),v).reason,re);
 });
