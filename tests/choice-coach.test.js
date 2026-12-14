@@ -25,7 +25,7 @@ test('choice feedback follows the selected text after shuffling and never coache
   }
  }
  assert.equal(total,3249);
- assert.equal(focused,1374);
+ assert.equal(focused,1746);
 });
 test('a half-correct pair isolates only the missed sentence',()=>{
  const q=byId('ctxp024');
@@ -126,5 +126,25 @@ test('all fourteen tagged particles have distinct feedback and the remaining eig
  for(const [id,v,re] of [
   ['tr2q013','才',/五日是齋戒持續/],['tr2q017','只',/何時設禮/],
   ['ctxf078','從那裏',/從洞穴出發/],['tr7q014','怎麼樣',/土地的來源/]
+ ])assert.match(choiceCoach(byId(id),v).reason,re);
+});
+test('all context inference sentences use exact distractors and preserve clues after shuffling',()=>{
+ const items=questions.filter(q=>q.type==='choice'&&q.skillIds.includes('lex.context-inference'));
+ assert.equal(items.length,125);
+ for(const q of items){
+  const wrong=q.o.filter(x=>x!==q.a);
+  const guides=wrong.map(x=>choiceCoach(q,x));
+  assert.ok(guides.every(g=>g.reason&&g.method&&g.clue&&q.q.includes(g.clue)),q.id);
+  assert.equal(new Set(guides.map(g=>g.reason)).size,3,q.id);
+  for(const v of wrong){
+   const revised=v+'（改）';
+   assert.equal(choiceCoach({...q,o:q.o.map(x=>x===v?revised:x)},revised).reason,undefined,q.id);
+  }
+  for(const o of orders(q.o))for(const v of o)assert.deepEqual(choiceCoach({...q,o},v),choiceCoach(q,v),q.id);
+ }
+ for(const [id,v,re] of [
+  ['ctxi001','叩擊',/客人.*童子/],['ctxi044','借出',/償還的是農夫/],
+  ['ctxi028','比較',/兩屋的位置/],['ctxi087','比較',/客人到時/],
+  ['ctxi052','士卒',/學書/],['ctxi095','最終',/指人的名詞/]
  ])assert.match(choiceCoach(byId(id),v).reason,re);
 });
