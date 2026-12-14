@@ -25,7 +25,7 @@ test('choice feedback follows the selected text after shuffling and never coache
   }
  }
  assert.equal(total,3249);
- assert.equal(focused,1746);
+ assert.equal(focused,1983);
 });
 test('a half-correct pair isolates only the missed sentence',()=>{
  const q=byId('ctxp024');
@@ -146,5 +146,28 @@ test('all context inference sentences use exact distractors and preserve clues a
   ['ctxi001','叩擊',/客人.*童子/],['ctxi044','借出',/償還的是農夫/],
   ['ctxi028','比較',/兩屋的位置/],['ctxi087','比較',/客人到時/],
   ['ctxi052','士卒',/學書/],['ctxi095','最終',/指人的名詞/]
+ ])assert.match(choiceCoach(byId(id),v).reason,re);
+});
+test('lexical coaching covers primary and secondary skills across every option order',()=>{
+ const items=questions.filter(q=>q.type==='choice'&&q.skillIds.some(s=>s.startsWith('lex.')));
+ assert.equal(items.length,290);
+ for(const q of items){
+  const guides=q.o.filter(x=>x!==q.a).map(x=>choiceCoach(q,x));
+  assert.ok(guides.every(g=>g.reason&&g.method),q.id);
+  for(const o of orders(q.o))for(const v of o)assert.deepEqual(choiceCoach({...q,o},v),choiceCoach(q,v),q.id);
+ }
+ const ids=["p2q003","p2q004","p2q009","p2q013","p2q034","p2q041","p2q058","p2q065","p2q089","cap1q007","cap1q008","cap1q009","cap1q016","cap1q017","cap1q019","cap1q020","cap1q021","cap1q022","cap1q023","cap1q024","cap1q027","cap1q028","tr2q018","tr2q019","tr2q020","tr2q021","tr2q022","tr7q016","tr7q017","tr7q018","tr7q019","tr7q020","tr7q021","tr7q022","tr7q023","tr7q024","tr7q025","tr7q026","tr7q027","tr7q028","tr7q030","tr7q031","tr7q032","tr7q033","tr8q001","stl1q004","stl1q007","stl1q011","stl1q016","stl1q023","stl1q032","stl1q034","stl1q035","stl2q001","stl2q002","stl2q003","stl2q004","fq001","fq002","fq003","fq004","fq013","fq014","fq017","fq018","fq019","fq020","fq021","fq022","ad3q003","tr5q019","tr5q021","tr5q022","tr5q023","tr5q024","tr6q003","tr6q005","tr6q006","stl2q018"];
+ for(const id of ids){
+  const q=byId(id),wrong=q.o.filter(x=>x!==q.a);
+  assert.equal(new Set(wrong.map(v=>choiceCoach(q,v).reason)).size,3,id);
+  for(const v of wrong){
+   const g=choiceCoach(q,v),revised=v+'（改）';
+   assert.ok(g.clue&&q.q.includes(g.clue),id);
+   assert.equal(choiceCoach({...q,o:q.o.map(x=>x===v?revised:x)},revised).reason,undefined,id);
+  }
+ }
+ for(const [id,v,re] of [
+  ['tr2q021','安慰自己',/招來的人/],['tr7q022','使動：使他成為老師',/職位/],
+  ['stl1q016','出身低微、品行卑劣',/低微.*譯對.*見識/],['tr5q024','常常、經常',/各處/]
  ])assert.match(choiceCoach(byId(id),v).reason,re);
 });
