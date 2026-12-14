@@ -20,12 +20,12 @@ test('choice feedback follows the selected text after shuffling and never coache
    assert.ok(guide.method.length>=10,q.id);
    assert.deepEqual(guide,choiceCoach({...q,o:[...q.o].reverse()},option),q.id);
    if(guide.reason)focused++;
-   if(guide.clue)assert.ok(q.q.includes(guide.clue),q.id);
+   if(guide.clue)assert.ok(q.q.includes(guide.clue)||guide.clue===option,q.id);
    if(/^ctxp/.test(q.id))assert.ok(guide.reason,q.id);
   }
  }
  assert.equal(total,3249);
- assert.equal(focused,660);
+ assert.equal(focused,1041);
 });
 test('a half-correct pair isolates only the missed sentence',()=>{
  const q=byId('ctxp024');
@@ -50,10 +50,10 @@ test('the 把 reading is not attributed to instrumental 用',()=>{
  assert.match(choiceCoach(q,'用').reason,/工具/);
  assert.match(choiceCoach(q,'按照').reason,/準則/);
 });
-test('all 20 reading sets give exact, distinct, passage-grounded feedback across all option orders',()=>{
- function orders(values){
+function orders(values){
   return values.length?values.flatMap(v=>orders(values.filter(w=>w!==v)).map(rest=>[v,...rest])):[[]];
  }
+test('all 20 reading sets give exact, distinct, passage-grounded feedback across all option orders',()=>{
  const reading=questions.filter(q=>/^rdset\d{2}q[1-5]$/.test(q.id));
  assert.equal(reading.length,100);
  for(const q of reading){
@@ -83,4 +83,29 @@ test('reading feedback distinguishes evidence, sequence, attribution and inferen
   ['rdset20q5','背人求醫的學生',/前來道謝的老婦人/]
  ];
  for(const [id,choice,pattern] of cases)assert.match(choiceCoach(byId(id),choice).reason,pattern);
+});
+test('six function words and related syntax, translation and reference items have distinct reasons in all orders',()=>{
+ const related=new Set(['p3q032','lpq040','lpq041','cap1q012','tr2q023','tr2q024','tr2q025','tr2q026','tr5q007','tr5q008','tr5q009','tr5q011','tr9q005','ad1q026','ad1q027']);
+ const items=questions.filter(q=>q.type==='choice'&&(related.has(q.id)||q.skillIds.some(s=>/^fw\.(zhi|qi|er|yi|yu|wei)$/.test(s))));
+ assert.equal(items.length,132);
+ for(const q of items){
+  const guides=q.o.filter(v=>v!==q.a).map(v=>choiceCoach(q,v));
+  assert.ok(guides.every(g=>g.reason&&g.clue&&g.method),q.id);
+  assert.equal(new Set(guides.map(g=>g.reason)).size,3,q.id);
+  for(const o of orders(q.o))for(const selected of o){
+   assert.deepEqual(choiceCoach({...q,o},selected),choiceCoach(q,selected),q.id);
+  }
+ }
+});
+test('sentence choices cite the selected sentence and changed wording falls back safely',()=>{
+ for(const id of ['p3q004','p3q012','lpq041']){
+  const q=byId(id);
+  for(const v of q.o.filter(x=>x!==q.a)){
+   assert.equal(choiceCoach(q,v).clue,v);
+   const revised=v+'（改）';
+   assert.equal(choiceCoach({...q,o:q.o.map(x=>x===v?revised:x)},revised).reason,undefined);
+  }
+ }
+ assert.match(choiceCoach(byId('tr5q008'),'比；從').reason,/來源.*深淺/);
+ assert.match(choiceCoach(byId('tr3q003'),'成為').reason,/意譯.*動詞/);
 });
