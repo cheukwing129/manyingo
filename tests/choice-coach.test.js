@@ -25,7 +25,7 @@ test('choice feedback follows the selected text after shuffling and never coache
   }
  }
  assert.equal(total,3249);
- assert.equal(focused,363);
+ assert.equal(focused,660);
 });
 test('a half-correct pair isolates only the missed sentence',()=>{
  const q=byId('ctxp024');
@@ -49,4 +49,38 @@ test('the 把 reading is not attributed to instrumental 用',()=>{
  assert.doesNotMatch(choiceCoach(q,'把').reason,/工具/);
  assert.match(choiceCoach(q,'用').reason,/工具/);
  assert.match(choiceCoach(q,'按照').reason,/準則/);
+});
+test('all 20 reading sets give exact, distinct, passage-grounded feedback across all option orders',()=>{
+ function orders(values){
+  return values.length?values.flatMap(v=>orders(values.filter(w=>w!==v)).map(rest=>[v,...rest])):[[]];
+ }
+ const reading=questions.filter(q=>/^rdset\d{2}q[1-5]$/.test(q.id));
+ assert.equal(reading.length,100);
+ for(const q of reading){
+  const passage=q.q.split('\n\n問題：')[0];
+  const reasons=new Set();
+  for(const choice of q.o){
+   const guide=choiceCoach(q,choice);
+   if(choice===q.a){assert.equal(guide,null);continue}
+   assert.ok(guide.clue&&passage.includes(guide.clue),q.id);
+   assert.ok(guide.reason.length>=12&&guide.method.length>=10,q.id);
+   reasons.add(guide.reason);
+   const changed=choice+'（新版本）';
+   assert.equal(choiceCoach({...q,o:q.o.map(x=>x===choice?changed:x)},changed).reason,undefined);
+  }
+  assert.equal(reasons.size,3,q.id);
+  for(const o of orders(q.o))for(const answer of o){
+   assert.deepEqual(choiceCoach({...q,o},answer),choiceCoach(q,answer),q.id);
+  }
+ }
+});
+test('reading feedback distinguishes evidence, sequence, attribution and inference',()=>{
+ const cases=[
+  ['rdset04q2','牛在溪西出現',/牧人自己的說法/],
+  ['rdset06q3','刻意把兩封信交同一使者',/刻意安排/],
+  ['rdset15q4','木工翌日的解說',/昨夜/],
+  ['rdset18q4','客人選取的石頭',/被檢驗/],
+  ['rdset20q5','背人求醫的學生',/前來道謝的老婦人/]
+ ];
+ for(const [id,choice,pattern] of cases)assert.match(choiceCoach(byId(id),choice).reason,pattern);
 });
