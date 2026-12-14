@@ -25,7 +25,7 @@ test('choice feedback follows the selected text after shuffling and never coache
   }
  }
  assert.equal(total,3249);
- assert.equal(focused,1983);
+ assert.equal(focused,2130);
 });
 test('a half-correct pair isolates only the missed sentence',()=>{
  const q=byId('ctxp024');
@@ -170,4 +170,27 @@ test('lexical coaching covers primary and secondary skills across every option o
   ['tr2q021','安慰自己',/招來的人/],['tr7q022','使動：使他成為老師',/職位/],
   ['stl1q016','出身低微、品行卑劣',/低微.*譯對.*見識/],['tr5q024','常常、經常',/各處/]
  ])assert.match(choiceCoach(byId(id),v).reason,re);
+});
+test('passive and fronted objects keep roles and negation under all shuffles',()=>{
+ const related=['q010','cap1q014','cap1q015','ad2q005','ad3q004'];
+ const items=questions.filter(q=>q.type==='choice'&&(related.includes(q.id)||
+  q.skillIds.some(s=>s==='syn.passive'||s==='syn.object-fronting')));
+ assert.equal(items.length,57);
+ for(const q of items){
+  const wrong=q.o.filter(v=>v!==q.a);
+  const guides=wrong.map(v=>choiceCoach(q,v));
+  assert.ok(guides.every(g=>g.reason&&g.clue&&g.method),q.id);
+  assert.equal(new Set(guides.map(g=>g.reason)).size,3,q.id);
+  for(const o of orders(q.o))for(const v of o)assert.deepEqual(choiceCoach({...q,o},v),choiceCoach(q,v),q.id);
+ }
+ for(const [id,v,re] of [
+  ['sxc017','鄉人賞哥哥，官府譏笑弟弟',/兄弟的遭遇找對了/],
+  ['sxc024','識何',/憑甚麼/],['sxc027','彼欺我',/少了「不」/],
+  ['lpq045','有陋何',/「何」要放在「陋」前/],['ad2q005','鄒忌不相信別人',/回指鄒忌/]
+ ]){
+  const q=byId(id),edited=v+'（改）';
+  assert.match(choiceCoach(q,v).reason,re);
+  assert.equal(choiceCoach({...q,o:q.o.map(x=>x===v?edited:x)},edited).reason,undefined);
+  assert.equal(choiceCoach({...q,q:'更新後的題幹'},v).reason,undefined);
+ }
 });
