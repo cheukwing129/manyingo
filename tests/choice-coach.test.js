@@ -25,7 +25,7 @@ test('choice feedback follows the selected text after shuffling and never coache
   }
  }
  assert.equal(total,3249);
- assert.equal(focused,2130);
+ assert.equal(focused,2247);
 });
 test('a half-correct pair isolates only the missed sentence',()=>{
  const q=byId('ctxp024');
@@ -193,4 +193,27 @@ test('passive and fronted objects keep roles and negation under all shuffles',()
   assert.equal(choiceCoach({...q,o:q.o.map(x=>x===v?edited:x)},edited).reason,undefined);
   assert.equal(choiceCoach({...q,q:'更新後的題幹'},v).reason,undefined);
  }
+});
+test('postposed modifiers preserve their head and semantic role across all option orders',()=>{
+ const related=['tr2q005','tr2q008','tr9q009'];
+ const items=questions.filter(q=>q.type==='choice'&&(related.includes(q.id)||
+  q.skillIds.some(s=>s==='syn.adverbial-postpose'||s==='syn.attributive-postpose')));
+ assert.equal(items.length,42);
+ for(const q of items){
+  const wrong=q.o.filter(v=>v!==q.a);
+  const guides=wrong.map(v=>choiceCoach(q,v));
+  assert.ok(guides.every(g=>g.reason&&g.clue&&g.method),q.id);
+  assert.equal(new Set(guides.map(g=>g.reason)).size,3,q.id);
+  for(const o of orders(q.o))for(const v of o)assert.deepEqual(choiceCoach({...q,o},v),choiceCoach(q,v),q.id);
+  for(const v of wrong){
+   const edited=v+'（改）';
+   assert.equal(choiceCoach({...q,o:q.o.map(x=>x===v?edited:x)},edited).reason,undefined,q.id);
+   assert.equal(choiceCoach({...q,q:'新題幹'},v).reason,undefined,q.id);
+  }
+ }
+ for(const [id,v,re] of [
+  ['sxc032','出發的地方',/終點/],['sxc035','停船的終點',/離開渡口/],
+  ['sxc039','求學的對象',/前一個.*後一個/],['sxc048','選出已坐滿百人的船',/載客能力/],
+  ['sxc049','記下勤奮或好問的學生',/只符合一項/],['tr8q007','迷惘了很久',/面積/]
+ ])assert.match(choiceCoach(byId(id),v).reason,re);
 });
