@@ -25,7 +25,7 @@ test('choice feedback follows the selected text after shuffling and never coache
   }
  }
  assert.equal(total,3249);
- assert.equal(focused,2247);
+ assert.equal(focused,2343);
 });
 test('a half-correct pair isolates only the missed sentence',()=>{
  const q=byId('ctxp024');
@@ -216,4 +216,23 @@ test('postposed modifiers preserve their head and semantic role across all optio
   ['sxc039','求學的對象',/前一個.*後一個/],['sxc048','選出已坐滿百人的船',/載客能力/],
   ['sxc049','記下勤奮或好問的學生',/只符合一項/],['tr8q007','迷惘了很久',/面積/]
  ])assert.match(choiceCoach(byId(id),v).reason,re);
+});
+test('judgment and ellipsis feedback tracks roles and negative scope after shuffling',()=>{
+ const items=questions.filter(q=>q.type==='choice'&&q.skillIds.some(s=>/^syn\.(judgment|ellipsis-)/.test(s)));
+ assert.equal(items.length,49);
+ for(const q of items){
+  const guides=q.o.filter(v=>v!==q.a).map(v=>choiceCoach(q,v));
+  assert.ok(guides.every(g=>g.reason&&g.method),q.id);
+  for(const o of orders(q.o))for(const v of o)assert.deepEqual(choiceCoach({...q,o},v),choiceCoach(q,v),q.id);
+ }
+ for(const [id,v,re] of [
+  ['tr5q017','都尉',/誰故意/],['ad1q028','氣',/擊鼓的次數/],
+  ['sxc007','路途不遠所以我不害怕',/沒有說路程短/],
+  ['tr8q003','十五城',/趙國打算交給秦國/],['cap1q011','陳勝者，陽城人也',/例外/]
+ ]){
+  const q=byId(id),edited=v+'（改）';
+  assert.match(choiceCoach(q,v).reason,re);
+  assert.equal(choiceCoach({...q,o:q.o.map(x=>x===v?edited:x)},edited).reason,undefined);
+  assert.equal(choiceCoach({...q,q:'新題幹'},v).reason,undefined);
+ }
 });
