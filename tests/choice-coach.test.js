@@ -25,7 +25,7 @@ test('choice feedback follows the selected text after shuffling and never coache
   }
  }
  assert.equal(total,3249);
- assert.equal(focused,2343);
+ assert.equal(focused,2412);
 });
 test('a half-correct pair isolates only the missed sentence',()=>{
  const q=byId('ctxp024');
@@ -235,4 +235,23 @@ test('judgment and ellipsis feedback tracks roles and negative scope after shuff
   assert.equal(choiceCoach({...q,o:q.o.map(x=>x===v?edited:x)},edited).reason,undefined);
   assert.equal(choiceCoach({...q,q:'新題幹'},v).reason,undefined);
  }
+});
+test('all syntax choices have feedback and patterns preserve question force and scope',()=>{
+ const items=questions.filter(q=>q.type==='choice'&&(q.id==='tr4q014'||q.skillIds.some(s=>s.startsWith('syn.'))));
+ assert.equal(items.length,164);
+ for(const q of items){
+  const guides=q.o.filter(v=>v!==q.a).map(v=>choiceCoach(q,v));
+  assert.ok(guides.every(g=>g.reason&&g.method),q.id);
+  for(const o of orders(q.o))for(const v of o)assert.deepEqual(choiceCoach({...q,o},v),choiceCoach(q,v),q.id);
+ }
+ for(const [id,v,re] of [
+  ['tr8q011','用甚麼武器攻打？',/句末.*為/],['tr8q014','用甚麼／帶了甚麼物件',/證據/],
+  ['tr4q014','讓步',/無以/],['tr5q006','寧願……嗎，詢問個人意願',/血統/]
+ ]){
+  const q=byId(id),edited=v+'（改）';
+  assert.match(choiceCoach(q,v).reason,re);
+  assert.equal(choiceCoach({...q,o:q.o.map(x=>x===v?edited:x)},edited).reason,undefined);
+  assert.equal(choiceCoach({...q,q:'新題幹'},v).reason,undefined);
+ }
+ assert.match(choiceCoach(byId('tr4q014'),'轉折').method,/不可不學/);
 });
