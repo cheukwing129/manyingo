@@ -410,3 +410,30 @@ test('context grammar feedback addresses the exact clause that was misread',()=>
   for(const o of orders(q.o))assert.deepEqual(choiceCoach({...q,o},v),coach,id);
  }
 });
+test('sentence reading preserves evidence and feedback when choices are reordered',()=>{
+ const items=questions.filter(q=>q.difficultyTier==='transfer'&&/^tr[4569]q/.test(q.id));
+ assert.equal(items.length,28);
+ for(const q of items){
+  const guides=q.o.filter(v=>v!==q.a).map(v=>choiceCoach(q,v));
+  assert.equal(new Set(guides.map(g=>g.reason)).size,3,q.id);
+  assert.ok(guides.every(g=>g.reason&&g.method&&g.clue&&q.q.includes(g.clue)),q.id);
+  for(const o of orders(q.o))for(const v of o)
+   assert.deepEqual(choiceCoach({...q,o},v),choiceCoach(q,v),q.id);
+ }
+ for(const [id,part,reason] of [
+  ['tr4q005','同是亡國',/非.*第一項/],
+  ['tr4q006','擔心秦軍',/欲勿予/],
+  ['tr4q011','項伯無法靠近',/才換人/],
+  ['tr4q012','逐漸緩和',/愈急/],
+  ['tr4q018','引起意外變故',/與.*備/],
+  ['tr4q023','不可能忘記',/預測/],
+  ['tr5q018','我因此',/跟從/],
+  ['tr5q023','同僚',/至親/],
+  ['tr9q024','乙再設想幾種可能',/學/],
+  ['tr9q030','德行如風雨',/成德/]
+ ]){
+  const q=byId(id),v=q.o.find(s=>s.includes(part));
+  assert.ok(v&&v!==q.a,id);
+  assert.match(choiceCoach(q,v).reason,reason,id);
+ }
+});
