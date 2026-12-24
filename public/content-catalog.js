@@ -72,7 +72,16 @@ const knowledgePoints=[...baseKnowledgePoints,...pack02.knowledgePoints,...pack0
 const rawQuestions=[...baseQuestions,...pack02.questions,...pack03.questions,...lessonPack.questions,...capacityPack01.questions,...transferPack01.questions,...transferPack03.questions,...transferPack04.questions,...transferPack05.questions,...transferPack06.questions,...transferPack07.questions,...setTextLanguagePack01.questions,...setTextLanguagePack02.questions,...fillPack01.questions,...reorderPack01.questions,...translationOrderPack01.questions,...passageSetPack01.questions,...(window.ManjingoContextPack01?.questions||[]),...(window.ManjingoSyntaxPack01?.questions||[]),...(window.ManjingoReadingPack01?.questions||[]),...(window.ManjingoRhetoricPack01?.questions||[])].map(q=>QUESTION_REVISIONS[q.id]?{...q,...QUESTION_REVISIONS[q.id]}:{...q});
 const passageSets=[...(passageSetPack01.passageSets||[]),...(window.ManjingoReadingPack01?.passageSets||[])].map(set=>({...set,questionIds:Array.isArray(set.questionIds)?set.questionIds.map(String):[]}));
 
+// A second sense in the new contrast questions must not reclassify earlier attempts.
+const contrastConcepts={
+ ctxf005:{key:'zhi_attributive_vs_pronoun',label:'「之」：辨別修飾關係與前往的動作'},
+ ctxf015:{key:'yi_disposal_pattern',label:'「以」：辨別處置與原因'},
+ ctxf020:{key:'yu_context_role',label:'「於」：辨別施事者與比較對象'},
+ ctxf025:{key:'qi_pronoun_vs_modal',label:'「其」：從動作與對話找出所指的人物'},
+ ctxf026:{key:'qi_pronoun_vs_modal',label:'「其」：辨別推測與囑咐'}
+};
 function misconceptionConcept(q){
+ if(q&&Object.hasOwn(contrastConcepts,q.id)&&String(q.a).includes(' ／ '))return contrastConcepts[q.id];
  const kp=String(q&&q.kpId||''),answer=String(q&&q.a||''),text=String(q&&q.q||'');
  if(/(?:kp_virtual|kp_p3)_yi$/.test(kp)){if(/因為/.test(answer)||/表示原因/.test(text))return{key:'yi_reason_vs_tool',label:'「以」：原因義 vs 工具義'};if(/把|將/.test(answer)||/以.*為/.test(text))return{key:'yi_disposal_pattern',label:'「以 A 為 B」：處置義'};if(/來|用來/.test(answer)||/目的/.test(text))return{key:'yi_purpose_vs_reason',label:'「以」：目的義 vs 原因義'};return{key:'yi_function_choice',label:'「以」：依語境辨別功能'};}
  if(/(?:kp_virtual|kp_p3)_zhi$/.test(kp)){if(/動詞|往|到/.test(answer))return{key:'zhi_verb_vs_particle',label:'「之」：動詞「往／到」vs 助詞'};if(/結構助詞|的/.test(answer))return{key:'zhi_attributive_vs_pronoun',label:'「之」：結構助詞 vs 代詞'};if(/代詞|這件事/.test(answer))return{key:'zhi_pronoun_vs_particle',label:'「之」：代詞 vs 助詞'};}
