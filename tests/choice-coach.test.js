@@ -25,7 +25,7 @@ test('choice feedback follows the selected text after shuffling and never coache
   }
  }
  assert.equal(total,3249);
- assert.equal(focused,2763);
+ assert.equal(focused,total);
 });
 test('a half-correct pair isolates only the missed sentence',()=>{
  const q=byId('ctxp024');
@@ -336,5 +336,35 @@ test('tr9 choices preserve distinct feedback across orders and track roles, word
   assert.match(choiceCoach(q,v).reason,re);
   assert.equal(choiceCoach({...q,o:q.o.map(x=>x===v?edited:x)},edited).reason,undefined,q.id);
   assert.equal(choiceCoach({...q,q:'更新後的題幹'},v).reason,undefined,q.id);
+ }
+});
+test('every choice has distinct reasons that follow its text in all 24 orders',()=>{
+ for(const q of questions.filter(q=>q.type==='choice')){
+  const expected=new Map(q.o.map(v=>[v,choiceCoach(q,v)]));
+  const wrong=q.o.filter(v=>v!==q.a);
+  assert.equal(wrong.length,3,q.id);
+  assert.equal(new Set(wrong.map(v=>expected.get(v).reason)).size,3,q.id);
+  assert.equal(expected.get(q.a),null,q.id);
+  for(const o of orders(q.o)){
+   for(const v of o)assert.deepEqual(choiceCoach({...q,o},v),expected.get(v),q.id);
+  }
+ }
+});
+test('reviewed explanations address the particular misconception and ignore stale evidence',()=>{
+ for(const [id,part,re] of [
+  ['p2q044','祭品不足',/前半讀對了.*小信未孚/],
+  ['p2q050','畏我',/妾/],['cap1q006','樂則樂',/而/],
+  ['tr2q006','所以',/並列/],['tr4q003','項羽未得',/未得/],
+  ['tr5q014','第二場',/擊鼓/],['tr8q016','逐漸',/快慢/],
+  ['stl1q030','過去',/招禍/],['stl2q015','秦王',/受請/],
+  ['ad2q007','湖水清澈',/湖勢浩大/],['ad3q006','家境清貧',/後句.*對的/]
+ ]){
+  const q=byId(id),v=q.o.find(x=>x!==q.a&&x.includes(part));
+  assert.ok(v,id);
+  const g=choiceCoach(q,v),edited=v+'（修訂）';
+  assert.match(g.reason,re,id);
+  assert.ok(q.q.includes(g.clue),id);
+  assert.equal(choiceCoach({...q,o:q.o.map(x=>x===v?edited:x)},edited).reason,undefined,id);
+  assert.equal(choiceCoach({...q,q:'題幹已更新'},v).reason,undefined,id);
  }
 });
