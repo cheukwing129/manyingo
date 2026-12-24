@@ -29,7 +29,7 @@ const questions=[
  {id:'ad1q020',kpId:'sx_001',textId:'CROSS',type:'choice',difficultyTier:'application',q:'「此則岳陽樓之大觀也」的核心句式是？',o:['判斷句','被動句','疑問句','省略句'],a:'判斷句',explanation:'全句建立「此＝岳陽樓之大觀」的判定關係，句末「也」亦有助表明判斷語氣。'},
  {id:'ad1q021',kpId:'sx_001',textId:'CROSS',type:'choice',difficultyTier:'transfer',q:'下列哪一句雖沒有「者」字，仍直接判定主語的身分或性質？',o:['此誠危急存亡之秋也','先帝不以臣卑鄙','苟全性命於亂世','予嘗求古仁人之心'],a:'此誠危急存亡之秋也',explanation:'「此誠危急存亡之秋也」判定當前正是危急存亡的時刻；判斷句的核心是語義上的判定，不只限於「者……也」。'},
 
- {id:'ad1q022',kpId:'sx_003',textId:'CROSS',type:'choice',difficultyTier:'foundation',q:'「徒見欺」中的「見」在句式上表示？',o:['被動','看見','拜見','出現'],a:'被動',explanation:'主語是承受「欺」這個動作的一方，「見＋動詞」在這裡表示被動，可理解為「被欺騙」。'},
+ {id:'ad1q022',kpId:'sx_003',textId:'CROSS',type:'choice',difficultyTier:'foundation',q:'【閱讀材料】趙國考慮把和氏璧交給秦國，卻擔心「欲予秦，秦城恐不可得，徒見欺」。\n試譯：趙國恐怕得不到城池，只會看見別人遭到欺騙。\n\n問題：這個譯法把趙國當成旁觀者。要準確交代受騙的一方，「徒見欺」的「見」應怎樣理解？',o:['被動','看見','拜見','出現'],a:'被動',explanation:'主語是承受「欺」這個動作的一方，「見＋動詞」在這裡表示被動，可理解為「被欺騙」。'},
  {id:'ad1q023',kpId:'sx_003',textId:'CROSS',type:'choice',difficultyTier:'application',q:'「臣誠恐見欺於王而負趙」主要包含哪種句式？',o:['被動句','判斷句','賓語前置','省略句'],a:'被動句',explanation:'「見欺於王」即「被王欺騙」，「見」標示主語承受「欺」的動作，屬被動句。'},
  {id:'ad1q024',kpId:'sx_003',textId:'CROSS',type:'choice',difficultyTier:'transfer',q:'比較「見漁人，乃大驚」與「徒見欺」，兩個「見」依次是？',o:['看見／表被動','表被動／看見','兩者都表被動','兩者都表示拜見'],a:'看見／表被動',explanation:'「見漁人」中的「見」是實義動詞「看見」；「見欺」則是「被欺騙」，要依後接成分與主語角色判斷。'},
 
@@ -41,7 +41,7 @@ const questions=[
  {id:'ad1q029',sourceSentenceId:"sentence:問今是何世乃不知有漢",kpId:'sx_005',textId:'CROSS',type:'choice',difficultyTier:'application',q:'【閱讀材料】人物註：「此人」指來到桃花源的漁人。\n「村中聞有此人，咸來問訊。自云：先世避秦時亂，率妻子邑人來此絕境，不復出焉，遂與外人間隔。問今是何世，乃不知有漢，無論魏、晉。」\n\n問題：「問今是何世，乃不知有漢」主要省略了哪個主語？',o:['桃花源中人／村中人','來到村裏的漁人','當年避秦的先祖','後來派人尋訪的太守'],a:'桃花源中人／村中人',explanation:'「村中……咸來問訊」先交代村人發問；「自云」述說村人的來歷，「與外人間隔」解釋他們不知道外界朝代。因此「問」「不知」都承接村中人，不是外來的漁人。'},
  {id:'ad1q030',kpId:'sx_005',textId:'CROSS',type:'choice',difficultyTier:'transfer',q:'下列哪一句省略了主語，須從上文判斷主語是誰？',o:['便舍船，從口入','吾誰與歸','公與之戰於長勺','臣誠恐見欺於王'],a:'便舍船，從口入',explanation:'「舍船」和「入」都沒有寫出誰在行動，承接上文可補「漁人」。其餘三句已有主語「吾」「公」「臣」。末句的「臣」雖是受事者，仍是句子的主語。'},
 
- {id:'ad1q031',kpId:'sx_006',textId:'CROSS',type:'choice',difficultyTier:'foundation',q:'「何陋之有」還原為較接近現代漢語的語序是？',o:['有何陋','何有陋','陋有何','有陋之何'],a:'有何陋',explanation:'疑問代詞「何」作「有」的賓語而前置，「之」是賓語前置的標誌，還原後是「有何陋」。'},
+ {id:'ad1q031',kpId:'sx_006',textId:'CROSS',type:'choice',difficultyTier:'foundation',q:'【閱讀材料】甲：「何罪之有？」乙：「何陋之有？」\n甲句可還原為「有何罪」，其中「何罪」是一組。\n\n問題：仿照甲句，乙句怎樣還原才能保留完整的賓語？',o:['有何陋','何有陋','陋有何','有陋之何'],a:'有何陋',explanation:'甲句移動「何罪」，乙句同樣要把「何陋」整組移到動詞「有」之後，去掉前置標誌「之」，還原為「有何陋」。'},
  {id:'ad1q032',kpId:'sx_006',textId:'CROSS',type:'choice',difficultyTier:'application',q:'「忌不自信」中的「自」為甚麼放在「信」之前？',o:['否定句中代詞作賓語前置','因為「自」是主語','因為這是被動句','因為省略了謂語'],a:'否定句中代詞作賓語前置',explanation:'「自」是「信」的賓語，在否定句中代詞賓語常前置；句意是「鄒忌不相信自己」。'},
  {id:'ad1q033',kpId:'sx_006',textId:'CROSS',type:'choice',difficultyTier:'transfer',q:'「何以戰？」若按正常語序理解，最接近哪一句？',o:['以何戰','何戰以','戰以何','以戰何'],a:'以何戰',explanation:'疑問代詞「何」作介詞「以」的賓語而前置，因此「何以戰」可還原為「以何戰」，即「憑甚麼作戰」。'},
 
