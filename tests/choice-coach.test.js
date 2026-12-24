@@ -368,3 +368,24 @@ test('reviewed explanations address the particular misconception and ignore stal
   assert.equal(choiceCoach({...q,q:'題幹已更新'},v).reason,undefined,id);
  }
 });
+test('passage transfer coaching distinguishes what was observed from what was inferred',()=>{
+ for(const [id,part,reason] of [
+  ['rdset15q2','近處的人曾用水',/木工的話/],
+  ['rdset16q2','老師已讀出',/後得別本/],
+  ['rdset17q1','妹妹準備糊窗',/將.*兒子/],
+  ['rdset18q1','都偏輕',/客人拾石時/],
+  ['rdset19q2','准許出售',/准售/],
+  ['rdset20q1','確曾救人',/後來/],
+  ['tr10q012','太傅說',/兄女曰/],
+  ['tr10q016','不孝',/乙的父親/],
+  ['psq002','古款不真',/退琴之後/],
+  ['psq005','習慣後',/終不敢搏/],
+  ['psq008','都想捕捉',/飲露/],
+  ['psq011','又親自試',/問焉/],
+  ['psq014','互不相通',/學非本不同/]
+ ]){
+  const q=byId(id),selected=q.o.find(v=>v.includes(part));
+  assert.ok(selected&&selected!==q.a,id);
+  assert.match(choiceCoach(q,selected).reason,reason,id);
+ }
+});
