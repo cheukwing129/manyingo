@@ -308,7 +308,7 @@ function quotedSegments(text){
 }
 
 function inferSourceSentenceId(question){
-  if(question?.sourceScope==='passage'&&question.sourceSentenceId===null)return null;
+  if(question?.sourceSentenceId===null&&['passage','concept'].includes(question.sourceScope))return null;
   const explicit=String(question?.sourceSentenceId||'');
   if(explicit)return explicit;
   const id=String(question?.id||'');

@@ -83,7 +83,7 @@ const contrastConcepts={
 function misconceptionConcept(q){
  if(q&&Object.hasOwn(contrastConcepts,q.id)&&String(q.a).includes(' ／ '))return contrastConcepts[q.id];
  const kp=String(q&&q.kpId||''),answer=String(q&&q.a||''),text=String(q&&q.q||'');
- if(/(?:kp_virtual|kp_p3)_yi$/.test(kp)){if(/因為/.test(answer)||/表示原因/.test(text))return{key:'yi_reason_vs_tool',label:'「以」：原因義 vs 工具義'};if(/把|將/.test(answer)||/以.*為/.test(text))return{key:'yi_disposal_pattern',label:'「以 A 為 B」：處置義'};if(/來|用來/.test(answer)||/目的/.test(text))return{key:'yi_purpose_vs_reason',label:'「以」：目的義 vs 原因義'};return{key:'yi_function_choice',label:'「以」：依語境辨別功能'};}
+ if(/(?:kp_virtual|kp_p3)_yi$/.test(kp)){if(q.id==='p3q012'||/因為/.test(answer)||/表示原因/.test(text))return{key:'yi_reason_vs_tool',label:'「以」：原因義 vs 工具義'};if(/把|將/.test(answer)||/以.*為/.test(text))return{key:'yi_disposal_pattern',label:'「以 A 為 B」：處置義'};if(/來|用來/.test(answer)||/目的/.test(text))return{key:'yi_purpose_vs_reason',label:'「以」：目的義 vs 原因義'};return{key:'yi_function_choice',label:'「以」：依語境辨別功能'};}
  if(/(?:kp_virtual|kp_p3)_zhi$/.test(kp)){if(/動詞|往|到/.test(answer))return{key:'zhi_verb_vs_particle',label:'「之」：動詞「往／到」vs 助詞'};if(/結構助詞|的/.test(answer))return{key:'zhi_attributive_vs_pronoun',label:'「之」：結構助詞 vs 代詞'};if(/代詞|這件事/.test(answer))return{key:'zhi_pronoun_vs_particle',label:'「之」：代詞 vs 助詞'};}
  if(/(?:kp_virtual|kp_p3)_er$/.test(kp))return{key:'er_semantic_relation',label:'「而」：前後分句語意關係'};
  if(/(?:kp_virtual|kp_p3)_yu$/.test(kp)){if(/比/.test(answer))return{key:'yu_compare_vs_source',label:'「於」：比較義 vs 來源義'};if(/從/.test(answer))return{key:'yu_source_vs_compare',label:'「於」：來源義 vs 比較義'};return{key:'yu_context_role',label:'「於」：依語境辨別介詞功能'};}

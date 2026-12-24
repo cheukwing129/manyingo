@@ -389,3 +389,24 @@ test('passage transfer coaching distinguishes what was observed from what was in
   assert.match(choiceCoach(q,selected).reason,reason,id);
  }
 });
+test('context grammar feedback addresses the exact clause that was misread',()=>{
+ for(const [id,part,reason] of [
+  ['p3q008','甲並列，乙順承',/猶/],
+  ['p3q016','從溪中取水，井水',/較甜/],
+  ['p3q020','鄰人的兒子，鄰人猜',/還未登場/],
+  ['p3q024','學會駕船',/教哪一門/],
+  ['p3q028','士卒捉了敵軍，將領去救士卒',/為.*所/],
+  ['p3q031','吾信誰，問自己應向',/語序還原正確/],
+  ['p3q037','童還他書',/歸還之後/],
+  ['ad1q009','把樹林當叢草',/眼前實物/],
+  ['tr3q011','愛好它的人，勝過以',/不如/],
+  ['tr7q008','我快要死了',/死期/]
+ ]){
+  const q=byId(id),v=q.o.find(x=>x.includes(part));
+  assert.ok(v&&v!==q.a,id);
+  const coach=choiceCoach(q,v);
+  assert.match(coach.reason,reason,id);
+  assert.ok(q.q.includes(coach.clue),id);
+  for(const o of orders(q.o))assert.deepEqual(choiceCoach({...q,o},v),coach,id);
+ }
+});
