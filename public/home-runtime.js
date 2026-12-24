@@ -308,12 +308,13 @@ function quotedSegments(text){
 }
 
 function inferSourceSentenceId(question){
-  const explicit=String(question&&question.sourceSentenceId||'');
+  if(question?.sourceScope==='passage'&&question.sourceSentenceId===null)return null;
+  const explicit=String(question?.sourceSentenceId||'');
   if(explicit)return explicit;
-  const id=String(question&&question.id||'');
+  const id=String(question?.id||'');
   if(SOURCE_SENTENCE_GROUPS[id])return SOURCE_SENTENCE_GROUPS[id];
   if(SOURCE_SCOPE_OVERRIDES[id]&&SOURCE_SCOPE_OVERRIDES[id]!=='sentence')return null;
-  const segments=quotedSegments(question&&question.q);
+  const segments=quotedSegments(question?.q);
   if(!segments.length)return null;
   const longest=segments.slice().sort((a,b)=>normalizeSentence(b).length-normalizeSentence(a).length)[0];
   const normalized=normalizeSentence(longest);
@@ -321,16 +322,16 @@ function inferSourceSentenceId(question){
 }
 
 function resolvedSourceTextId(question){
-  const explicit=String(question&&question.sourceTextId||'');
+  const explicit=String(question?.sourceTextId||'');
   if(explicit)return explicit;
-  const id=String(question&&question.id||'');
+  const id=String(question?.id||'');
   return SOURCE_TEXT_OVERRIDES[id]||String(question&&question.textId||'')||null;
 }
 
 function resolvedSourceScope(question){
-  const explicit=String(question&&question.sourceScope||'');
+  const explicit=String(question?.sourceScope||'');
   if(SOURCE_SCOPES.has(explicit))return explicit;
-  const id=String(question&&question.id||'');
+  const id=String(question?.id||'');
   if(SOURCE_SCOPE_OVERRIDES[id])return SOURCE_SCOPE_OVERRIDES[id];
   if(inferSourceSentenceId(question))return'sentence';
   const sourceTextId=resolvedSourceTextId(question);
@@ -359,7 +360,7 @@ function defaultTransferLevel(question,mode){
 }
 
 function classify(question){
-  const id=String(question&&question.id||'');
+  const id=String(question?.id||'');
   const kpId=String(question&&question.kpId||'');
   const override=QUESTION_OVERRIDES[id]||null;
   const migration=migrationFor(kpId);
