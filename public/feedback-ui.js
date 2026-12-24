@@ -4233,7 +4233,11 @@ function choiceCoach(q,selected){
   const reason=subject[1]===selected?subject[2]:'上文沒有交代「'+selected+'」參與這件事。先從已出場的人物中找出能接續這個動作的人。';
   return {clue:subject[0],reason,method:methods['syn.ellipsis-subject']};
  }
- if(/^ctxp\d+$/.test(q.id)){
+ if(/^ctx[pfi]\d+$/.test(q.id)&&q.q.includes('甲、乙兩句的「')){
+  // Do not reuse an explanation after an option has been edited.
+  const pairs=q.o.map(v=>v.split(' ／ '));
+  if(pairs.length!==4||!q.o.includes(q.a)||new Set(q.o).size!==4||
+     pairs.some(p=>p.length!==2)||[0,1].some(i=>new Set(pairs.map(p=>p[i])).size!==2))return {method:nextMethod(q)};
   const choice=selected.split(' ／ '),answer=q.a.split(' ／ '),lines=q.q.split('\n').slice(1,3);
   const evidence=q.explanation?.match(/^甲句中，(.+?)。乙句中，(.+?)。$/);
   if(choice.length===2&&answer.length===2&&evidence&&lines.length===2){
@@ -4242,7 +4246,11 @@ function choiceCoach(q,selected){
     const i=errors[0],other=i?'甲':'乙',label=i?'乙':'甲';
     return {clue:lines[i].slice(1).trim(),reason:other+'句判斷正確。'+label+'句你選了「'+choice[i]+'」，但'+evidence[i+1]+'。',method:'先遮住已答對的一句，單看另句的動作和結果，再代入詞義。'};
    }
-   if(errors.length===2)return {reason:'甲句的「'+choice[0]+'」和乙句的「'+choice[1]+'」都要再斟酌。',method:'先分別寫出兩句的意思，再按甲、乙的次序核對。'};
+   if(errors.length===2)return {
+    clue:lines.join('\n'),
+    reason:'兩句都要再核對。甲句中，'+evidence[1].split('，故')[0]+'。乙句中，'+evidence[2].split('，故')[0]+'。',
+    method:'分別把兩個意思代回原句，核對人物、動作和前後結果。'
+   };
   }
  }
  return {method:nextMethod(q)};

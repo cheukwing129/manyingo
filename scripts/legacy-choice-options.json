@@ -1546,5 +1546,500 @@
       "天空晴朗",
       "水很深"
     ]
+  },
+  "ctxf005": {
+    "retired": [
+      "此",
+      "它",
+      "往",
+      "的"
+    ],
+    "previousAnswer": "的"
+  },
+  "ctxf010": {
+    "retired": [
+      "因此",
+      "然而",
+      "並且",
+      "然後"
+    ],
+    "previousAnswer": "然而"
+  },
+  "ctxf015": {
+    "retired": [
+      "以致",
+      "因為",
+      "依據",
+      "把"
+    ],
+    "previousAnswer": "把"
+  },
+  "ctxf020": {
+    "retired": [
+      "引出比較對象",
+      "引出施事者",
+      "引出所在位置",
+      "引出行動目的"
+    ],
+    "previousAnswer": "引出施事者"
+  },
+  "ctxf025": {
+    "retired": [
+      "獵人的",
+      "幼虎的",
+      "老虎的",
+      "山民的"
+    ],
+    "previousAnswer": "老虎的"
+  },
+  "ctxf026": {
+    "retired": [
+      "表命令",
+      "表推測",
+      "表領屬",
+      "表選擇"
+    ],
+    "previousAnswer": "表推測"
+  },
+  "ctxf031": {
+    "retired": [
+      "就是",
+      "所以",
+      "便要",
+      "卻見"
+    ],
+    "previousAnswer": "卻見"
+  },
+  "ctxf032": {
+    "retired": [
+      "就是",
+      "反而",
+      "那麼",
+      "不過"
+    ],
+    "previousAnswer": "那麼"
+  },
+  "ctxf037": {
+    "retired": [
+      "因此",
+      "竟然",
+      "才是",
+      "你的"
+    ],
+    "previousAnswer": "你的"
+  },
+  "ctxf038": {
+    "retired": [
+      "是",
+      "竟",
+      "才",
+      "仍"
+    ],
+    "previousAnswer": "才"
+  },
+  "ctxf043": {
+    "retired": [
+      "擔任",
+      "遭受",
+      "替代",
+      "由於"
+    ],
+    "previousAnswer": "擔任"
+  },
+  "ctxf044": {
+    "retired": [
+      "做",
+      "替",
+      "是",
+      "被"
+    ],
+    "previousAnswer": "被"
+  },
+  "ctxf050": {
+    "retired": [
+      "指耕田的地方",
+      "指從前的人",
+      "提示事件原因",
+      "附於時間詞後"
+    ],
+    "previousAnswer": "附於時間詞後"
+  },
+  "ctxf056": {
+    "retired": [
+      "地方",
+      "物品",
+      "被動標記",
+      "行為對象"
+    ],
+    "previousAnswer": "地方"
+  },
+  "ctxf061": {
+    "retired": [
+      "提出疑問",
+      "確認原因",
+      "發出命令",
+      "表達猜測"
+    ],
+    "previousAnswer": "確認原因"
+  },
+  "ctxf062": {
+    "retired": [
+      "收束問句",
+      "表達禁止",
+      "確認身分",
+      "提示轉折"
+    ],
+    "previousAnswer": "收束問句"
+  },
+  "ctxf067": {
+    "retired": [
+      "比較關係",
+      "命令語氣",
+      "推測語氣",
+      "處所關係"
+    ],
+    "previousAnswer": "推測語氣"
+  },
+  "ctxf068": {
+    "retired": [
+      "比",
+      "在",
+      "向",
+      "嗎"
+    ],
+    "previousAnswer": "在"
+  },
+  "ctxf073": {
+    "retired": [
+      "將要……才",
+      "暫時……然後",
+      "一邊……一邊",
+      "尚且……何況"
+    ],
+    "previousAnswer": "一邊……一邊"
+  },
+  "ctxf074": {
+    "retired": [
+      "暫且",
+      "而且",
+      "尚且",
+      "將近"
+    ],
+    "previousAnswer": "而且"
+  },
+  "ctxf079": {
+    "retired": [
+      "代指處所",
+      "指代眾人",
+      "引出比較",
+      "收束反問"
+    ],
+    "previousAnswer": "收束反問"
+  },
+  "ctxf080": {
+    "retired": [
+      "指出拍手的地點",
+      "表示事情的原因",
+      "形容歡喜的樣子",
+      "詢問笑的是誰"
+    ],
+    "previousAnswer": "形容歡喜的樣子"
+  },
+  "ctxi066": {
+    "retired": [
+      "使之改變",
+      "感到疑惑",
+      "偶然發現",
+      "認為罕有"
+    ],
+    "previousAnswer": "認為罕有"
+  },
+  "ctxi067": {
+    "retired": [
+      "活動",
+      "養育",
+      "救活",
+      "謀生"
+    ],
+    "previousAnswer": "救活"
+  },
+  "ctxi068": {
+    "retired": [
+      "縫製",
+      "穿着",
+      "攜帶",
+      "購買"
+    ],
+    "previousAnswer": "穿着"
+  },
+  "ctxi069": {
+    "retired": [
+      "服侍",
+      "妻子",
+      "許諾",
+      "嫁給"
+    ],
+    "previousAnswer": "嫁給"
+  },
+  "ctxi070": {
+    "retired": [
+      "日子",
+      "白天",
+      "每天",
+      "太陽"
+    ],
+    "previousAnswer": "每天"
+  },
+  "ctxi071": {
+    "retired": [
+      "留宿一夜",
+      "當作賓客",
+      "暫居異鄉",
+      "請作主人"
+    ],
+    "previousAnswer": "當作賓客"
+  },
+  "ctxi072": {
+    "retired": [
+      "向西",
+      "西邊",
+      "西方的人",
+      "夕陽"
+    ],
+    "previousAnswer": "向西"
+  },
+  "ctxi073": {
+    "retired": [
+      "看輕",
+      "缺少",
+      "降低",
+      "年幼"
+    ],
+    "previousAnswer": "降低"
+  },
+  "ctxi074": {
+    "retired": [
+      "責罵孩子",
+      "覺得奇怪",
+      "畏懼鬼怪",
+      "故意等待"
+    ],
+    "previousAnswer": "覺得奇怪"
+  },
+  "ctxi075": {
+    "retired": [
+      "與他交好",
+      "請他辦事",
+      "奉他為師",
+      "資助他人"
+    ],
+    "previousAnswer": "與他交好"
+  },
+  "ctxi076": {
+    "retired": [
+      "背向",
+      "向北",
+      "逃離",
+      "失敗"
+    ],
+    "previousAnswer": "失敗"
+  },
+  "ctxi077": {
+    "retired": [
+      "使其變窄",
+      "覺得狹窄",
+      "測量寬度",
+      "堵塞洞口"
+    ],
+    "previousAnswer": "覺得狹窄"
+  },
+  "ctxi078": {
+    "retired": [
+      "偏愛",
+      "私藏",
+      "暗訪",
+      "自私"
+    ],
+    "previousAnswer": "偏愛"
+  },
+  "ctxi079": {
+    "retired": [
+      "反覆做",
+      "增加",
+      "數量多",
+      "稱許"
+    ],
+    "previousAnswer": "稱許"
+  },
+  "ctxi080": {
+    "retired": [
+      "缺少",
+      "縮短",
+      "詆毀",
+      "輕視"
+    ],
+    "previousAnswer": "詆毀"
+  },
+  "ctxi081": {
+    "retired": [
+      "擊中",
+      "裏面",
+      "合宜",
+      "中途"
+    ],
+    "previousAnswer": "擊中"
+  },
+  "ctxi082": {
+    "retired": [
+      "觀看",
+      "估價",
+      "稱讚",
+      "批評"
+    ],
+    "previousAnswer": "批評"
+  },
+  "ctxi083": {
+    "retired": [
+      "懈怠",
+      "危險",
+      "幾乎",
+      "必定"
+    ],
+    "previousAnswer": "幾乎"
+  },
+  "ctxi084": {
+    "retired": [
+      "眾多",
+      "或許",
+      "已經",
+      "一定"
+    ],
+    "previousAnswer": "或許"
+  },
+  "ctxi085": {
+    "retired": [
+      "輕率",
+      "率領",
+      "依照",
+      "大都"
+    ],
+    "previousAnswer": "大都"
+  },
+  "ctxi086": {
+    "retired": [
+      "假若",
+      "朝向",
+      "從前",
+      "剛好"
+    ],
+    "previousAnswer": "從前"
+  },
+  "ctxi088": {
+    "retired": [
+      "更不用說",
+      "不論何人",
+      "沒有議論",
+      "不必辯駁"
+    ],
+    "previousAnswer": "更不用說"
+  },
+  "ctxi089": {
+    "retired": [
+      "應當要",
+      "只准許",
+      "能用它",
+      "認為可"
+    ],
+    "previousAnswer": "能用它"
+  },
+  "ctxi090": {
+    "retired": [
+      "竟然",
+      "直到",
+      "到達某處",
+      "尚且"
+    ],
+    "previousAnswer": "直到"
+  },
+  "ctxi091": {
+    "retired": [
+      "增添",
+      "有益",
+      "愈加",
+      "盈利"
+    ],
+    "previousAnswer": "增添"
+  },
+  "ctxi092": {
+    "retired": [
+      "講價",
+      "待售",
+      "買入",
+      "賣出"
+    ],
+    "previousAnswer": "賣出"
+  },
+  "ctxi093": {
+    "retired": [
+      "禮讓",
+      "責備",
+      "辭退",
+      "避開"
+    ],
+    "previousAnswer": "責備"
+  },
+  "ctxi094": {
+    "retired": [
+      "停止",
+      "已經",
+      "痊癒",
+      "太遲"
+    ],
+    "previousAnswer": "停止"
+  },
+  "ctxi096": {
+    "retired": [
+      "理解",
+      "分開",
+      "調停",
+      "鬆開"
+    ],
+    "previousAnswer": "調停"
+  },
+  "ctxi097": {
+    "retired": [
+      "交替",
+      "改變",
+      "更加",
+      "夜間時段"
+    ],
+    "previousAnswer": "交替"
+  },
+  "ctxi098": {
+    "retired": [
+      "指責",
+      "原諒",
+      "猜測",
+      "告知"
+    ],
+    "previousAnswer": "告知"
+  },
+  "ctxi099": {
+    "retired": [
+      "白日",
+      "向來",
+      "樸素",
+      "平常"
+    ],
+    "previousAnswer": "樸素"
+  },
+  "ctxi100": {
+    "retired": [
+      "尋找",
+      "不久",
+      "沿着",
+      "通常"
+    ],
+    "previousAnswer": "不久"
   }
 }
