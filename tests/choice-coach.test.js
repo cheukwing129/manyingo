@@ -25,7 +25,7 @@ test('choice feedback follows the selected text after shuffling and never coache
   }
  }
  assert.equal(total,3249);
- assert.equal(focused,2604);
+ assert.equal(focused,2694);
 });
 test('a half-correct pair isolates only the missed sentence',()=>{
  const q=byId('ctxp024');
@@ -300,4 +300,22 @@ test('short reading feedback tracks speakers, chronology and limits of inference
   const q=byId(id);
   assert.match(choiceCoach(q,q.o.find(v=>v.includes(part))).reason,re);
  }
+});
+test('rhetorical effects use passage evidence for all three distractors in every order',()=>{
+ const items=questions.filter(q=>q.type==='choice'&&/^rh[abc]/.test(q.id));
+ assert.equal(items.length,30);
+ for(const q of items){
+  const wrong=q.o.filter(v=>v!==q.a),guides=wrong.map(v=>choiceCoach(q,v));
+  assert.ok(guides.every(g=>g.reason&&g.clue&&g.method&&q.q.split('問題：')[0].includes(g.clue)),q.id);
+  assert.equal(new Set(guides.map(g=>g.reason)).size,3,q.id);
+  for(const o of orders(q.o))for(const v of o)assert.deepEqual(choiceCoach({...q,o},v),choiceCoach(q,v),q.id);
+  for(const v of wrong){
+   const edited=v+'（改）';
+   assert.equal(choiceCoach({...q,o:q.o.map(x=>x===v?edited:x)},edited).reason,undefined,q.id);
+   assert.equal(choiceCoach({...q,q:'更新後的題幹'},v).reason,undefined,q.id);
+  }
+ }
+ for(const [id,part,re] of [
+  ['rha002','催花',/擬人判斷對了/],['rhb002','風勢',/一葉/],['rhc004','漏水位置',/各取一瓢/],['rhc009','停止揮手',/視野/]
+ ]){const q=byId(id);assert.match(choiceCoach(q,q.o.find(v=>v.includes(part))).reason,re)}
 });
