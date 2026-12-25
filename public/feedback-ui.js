@@ -4239,7 +4239,7 @@ function choiceCoach(q,selected){
   if(pairs.length!==4||!q.o.includes(q.a)||new Set(q.o).size!==4||
      pairs.some(p=>p.length!==2)||[0,1].some(i=>new Set(pairs.map(p=>p[i])).size!==2))return {method:nextMethod(q)};
   const choice=selected.split(' ／ '),answer=q.a.split(' ／ '),lines=q.q.split('\n').slice(1,3);
-  const evidence=q.explanation?.match(/^甲句中，(.+?)。乙句中，(.+?)。$/);
+  const evidence=q.explanation?.split('另例：')[0].match(/^甲句中，(.+?)。乙句中，(.+?)。$/);
   if(choice.length===2&&answer.length===2&&evidence&&lines.length===2){
    const errors=[0,1].filter(i=>choice[i]!==answer[i]);
    if(errors.length===1){
