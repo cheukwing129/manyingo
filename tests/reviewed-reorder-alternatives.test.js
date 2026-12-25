@@ -17,8 +17,8 @@ function* permutations(items,prefix=[]){
 test('all reviewed orders agree across practice, advanced reading and the generated server index',()=>{
  assert.equal(orders.length,104);
  const revised=orders.filter(q=>q.acceptedAnswers?.length);
- assert.equal(revised.length,21);
- assert.equal(revised.flatMap(q=>q.acceptedAnswers).length,44);
+ assert.equal(revised.length,25);
+ assert.equal(revised.flatMap(q=>q.acceptedAnswers).length,48);
  for(const q of orders){
   const data=server(q),expected=new Set([q.answerOrder.join('|'),...q.acceptedAnswers||[]]);
   assert.equal(expected.size,1+(q.acceptedAnswers||[]).length,q.id);
@@ -53,4 +53,36 @@ test('alternatives preserve modifiers, subjects, chronology and word membership'
    assert.equal(verify({...server(q),acceptedAnswers:[key]},key).isCorrect,false);
   }
  }
+});
+test('transfer translations agree on all 6480 selections, including distractors and alternate starts',()=>{
+ const items=orders.filter(q=>q.id.startsWith('trc')&&q.difficultyTier==='transfer');
+ const alternate={trc020:'bacd',trc038:'bcad',trc040:'bacd',trc049:'bacd',trc050:'bacd',trc058:'bacd',trc059:'bacd'};
+ const window={};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../public/feedback-ui.js'),'utf8'),{window});
+ const {translationCoach}=window.ManjingoFeedbackUI;
+ let checked=0,credited=0;
+ for(const q of items){
+  const db=server(q),parts=Object.fromEntries(q.fragments.map(f=>[f.id,f.text]));
+  const keys=new Set([...permutations(Object.keys(parts))].map(s=>s.split('|').slice(0,4).join('|')));
+  assert.equal(keys.size,360);
+  for(const key of keys){
+   const ids=key.split('|'),seq=ids.join(''),ok=seq==='abcd'||seq===alternate[q.id];
+   const message=q.id+' '+key;
+   assert.equal(client.isCorrect(q,key),ok,message);
+   assert.equal(verify(db,key).isCorrect,ok,message);
+   const coach=translationCoach(q,{parentElement:{querySelectorAll:()=>ids.map(id=>({textContent:parts[id]}))}});
+   if(ok){assert.equal(coach,null,message);credited++}
+   else if(/[ef]/.test(seq)){
+    for(const id of ids.filter(x=>/[ef]/.test(x)))assert.ok(coach.clue.includes(parts[id]),message);
+    assert.doesNotMatch(coach.reason,/這些詞組不在參考譯文中/,message);
+   }else{
+    const i=ids.findIndex((v,j)=>!['abcd',alternate[q.id]].some(s=>s?.startsWith(seq.slice(0,j+1))));
+    assert.equal(coach.clue,parts[ids[i]],message);
+    assert.ok(coach.reason.includes('第 '+(i+1)+' 個'),message);
+   }
+   checked++;
+  }
+ }
+ assert.equal(checked,6480);
+ assert.equal(credited,25);
 });
