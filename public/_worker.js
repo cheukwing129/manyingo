@@ -11,6 +11,7 @@ import './server-practice-state.js';
 import './stage3-diagnostics.js';
 import './stage3-calibration-server.js';
 import './plan-state-v1.js';
+import './teacher-report-core.js';
 
 const POLICY=globalThis.ManjingoLearningPolicy;
 const CURRICULUM=globalThis.ManjingoCurriculumV1;
@@ -125,7 +126,7 @@ async function verifyFirebaseIdToken(request, env) {
   const valid = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, decodeBase64Url(parts[2]), new TextEncoder().encode(`${parts[0]}.${parts[1]}`));
   if (!valid) throw Object.assign(new Error('Firebase ID token signature rejected'), { status: 401 });
   const authTime=Number(payload.auth_time||0),provider=String(payload.firebase&&payload.firebase.sign_in_provider||'');
-  return{uid:String(payload.sub),freshAnonymous:provider==='anonymous'&&Number.isFinite(authTime)&&authTime>0&&now-authTime>=-300&&now-authTime<=120};
+  return{uid:String(payload.sub),freshAnonymous:provider==='anonymous'&&Number.isFinite(authTime)&&authTime>0&&now-authTime>=-300&&now-authTime<=120,provider,email:payload.email_verified===true?payload.email:null};
 }
 
 function fsValue(value) {
@@ -551,6 +552,57 @@ async function dueKnowledge(env, uid, trace) {
   return json({ dueKpIds: due, count: due.length });
 }
 
+// Only aggregated reports may be cached. Recheck membership before every response.
+const teacherCache=new Map();
+function teacherItem(id){
+  const d=SERVER_QUESTION_INDEX.get(id)?.data;
+  if(!d)return null;
+  return {id,version:d.teacherVersion,q:d.teacherPrompt,difficultyTier:d.difficultyTier,
+    skill:CURRICULUM.skill(d.skillIds?.[0])?.label||'其他',o:d.options,a:d.answer,modelAnswer:d.modelAnswer};
+}
+async function teacherReport(env,identity,url){
+  const {uid,email,provider}=identity;
+  if(url.hostname!=='manyingo.pages.dev'||provider!=='google.com'||typeof email!=='string'||!email||
+     !/^[A-Za-z0-9_-]{1,128}$/.test(uid))return json({error:'google-required'},403);
+  const days=Number(url.searchParams.get('days')||7);
+  if(![1,7,30,60].includes(days))return json({error:'bad-window'},400);
+  const token=await getServiceAccessToken(env);
+  const role=(await getDocument(env,token,'teacherAccess/'+uid))?.data;
+  if(role?.enabled!==true||typeof role.email!=='string'||role.email.trim().toLowerCase()!==email.toLowerCase())
+    return json({error:'teacher-required'},403);
+  if(url.searchParams.get('check')==='1')return json({authorized:true});
+  const now=Date.now(),cached=teacherCache.get(days);
+  if(cached&&now-cached.at<300000)return json(cached.report);
+  const structuredQuery={
+    select:{fields:['questionId','questionVersion','answeredAt','isCorrect','selectedAnswer'].map(fieldPath=>({fieldPath}))},
+    from:[{collectionId:'answerLogs',allDescendants:true}],
+    where:{fieldFilter:{field:{fieldPath:'answeredAt'},op:'GREATER_THAN_OR_EQUAL',value:{timestampValue:new Date(now-days*86400000).toISOString()}}},
+    limit:5001
+  };
+  const response=await googleFetch(databaseRoot(env)+'/documents:runQuery',token,{
+    method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({structuredQuery})
+  });
+  const result=await response.json();
+  if(!response.ok||!Array.isArray(result)||result.some(x=>x.error)){
+    const error=result.error||result.find?.(x=>x.error)?.error;
+    const index=error?.status==='FAILED_PRECONDITION'&&/index/i.test(error.message);
+    return json({error:index?'index-required':'report-unavailable'},503);
+  }
+  const records=[];
+  for(const {document:doc} of result){
+    if(!doc)continue;
+    const match=doc.name.match(/\/documents\/users\/([^/]+)\/answerLogs\/[^/]+$/);
+    if(!match)continue;
+    const data=fromFields(doc.fields);
+    data.answeredAt=Date.parse(data.answeredAt);
+    records.push({learnerId:match[1],data});
+  }
+  if(result.filter(x=>x.document).length>5000)return json({error:'reduce-window'},422);
+  const report=globalThis.ManjingoTeacherReport(records,teacherItem,{now,days});
+  teacherCache.set(days,{at:now,report});
+  return json(report);
+}
+
 const FIREBASE_AUTH_PROXY_ORIGIN='https://manjingo-95d9a.firebaseapp.com';
 
 async function proxyFirebaseAuth(request) {
@@ -575,6 +627,10 @@ async function api(request, env, trace, ctx) {
     return json({ ok: true, service: 'manjingo-learning', firestoreProject: projectId(env), configured: missingBindings.length === 0, missingBindings, learningPolicy: 'shared-v1', practicePolicy:SERVER_PRACTICE.VERSION, stage3CalibrationPolicy:STAGE3_CALIBRATION.VERSION, kpUniversePolicy:SERVER_KP_UNIVERSE.VERSION, questionIndexPolicy:SERVER_QUESTION_INDEX.version, questionIndexCount:SERVER_QUESTION_INDEX.count, planBootstrapPolicy:'fresh-anonymous-zero-read-v2' });
   }
   const identity=await timed(trace,'auth',()=>verifyFirebaseIdToken(request, env)),uid=identity.uid;
+  if(url.pathname==='/api/teacher-report'&&request.method==='GET'){
+    try{return await teacherReport(env,identity,url)}
+    catch{return json({error:'report-unavailable'},503)}
+  }
   if (url.pathname === '/api/submit-answer' && request.method === 'POST') return submitAnswer(request, env, uid, trace);
   if (url.pathname === '/api/stage3-calibration' && request.method === 'POST') return submitStage3Calibration(request,env,uid,trace);
   if (url.pathname === '/api/practice-session' && request.method === 'POST') return submitPracticeSession(request, env, uid, trace);
