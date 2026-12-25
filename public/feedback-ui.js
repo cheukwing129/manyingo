@@ -3005,17 +3005,17 @@ const syntaxContrasts={
   '路途不遠所以我不害怕':'「非」否定的是路遠屬於我所怕的事，原句沒有說路程短。',
   '我所害怕的是迷失方向':'排除了路途遙遠，仍有許多可能，原句沒有點明怕迷路。'}],
  sxc008:['使眾人和者，信也',methods['syn.judgment'],{
-  '和睦的人都會寫信':'前半問甚麼令大家和睦，「信」在此指誠信，句中沒有寫信的動作。',
-  '使者相信眾人和睦':'「使」後接眾人和睦這個結果，意思是令大家和睦，沒有使者出場。',
-  '眾人叫使者送信':'「眾人」是因誠信而和睦的人，沒有發出送信的指令。'}],
+  '眾人本來和睦，所以都能依約到來':'前後兩件事都有提及，但「使眾人和」寫的是結果。「信」放在後面，點出產生這個結果的原因。',
+  '眾人收到書信，才知道要準時到來':'「相約」可由口頭約定，文中沒有交代送信。人人如期而至，正可見他們守約。',
+  '眾人都相信，修橋以後便能和睦相處':'「信」在句末回答大家因何和睦，後面沒有接他們相信的事情，也未說要等修好橋才和睦。'}],
  sxc009:['敗吾事者，吾之躁也',methods['syn.judgment'],{
-  '我因事情失敗才變得急躁':'「吾之躁」指出事情失敗的原因，若說失敗後才急躁，因果便倒轉了。',
-  '事情失敗使大家感到焦急':'「吾」把急躁限定在自己，句中沒有說大家事後的感受。',
-  '我因別人急躁而耽誤事情':'你已看出急躁會壞事，但「吾之躁」明說急躁的是我。'}],
+  '朋友見我做錯決定才叫我慢慢察看':'「友勸」在「吾不聽」之前，朋友事前已勸我，沒有等到出錯才提醒。',
+  '我辦事失敗以後，才因懊惱變得急躁':'「遽決」在「誤」前，急躁先於失誤。「敗吾事者」要找的是造成失誤的原因。',
+  '朋友催我及早決定，他的急躁誤了我的事':'朋友勸「徐察」，是要我慢慢察看。「吾之躁」又明說急躁的是自己。'}],
  sxc010:['此所以久留而不去也',methods['syn.judgment'],{
-  '這是供人長住的地方':'「久留而不去」說明留下的行為，「所以」在這裏引出這樣做的原因，沒有介紹住所。',
-  '這個人將要離開此地':'「不去」明說沒有離開，不能譯成將要離開。',
-  '這樣才可讓人長久留下':'「久留」是要解釋的行為，原句沒有提出挽留別人的方法。'}],
+  '客人打算長住，因此請船家暫停渡河':'「欲歸」說明客人本想回家。停渡是水漲所致，沒有客人請求停船的情節。',
+  '等候水漲，是客人設法渡河回家的辦法':'水漲令船不能渡河，恰是障礙。這裏的「所以」解釋滯留的原因，並非介紹渡河的方法。',
+  '客人不願回家，水漲只是他推辭的藉口':'「欲歸」已交代他的意願，原文也沒有說他假稱水漲。不能把客觀限制當成推辭。'}],
  ad1q019:['南陽劉子驥，高尚士也',methods['syn.judgment'],{
   '被動句':'譯文用「是」連接人名和身分，沒有劉子驥受到甚麼對待的意思。',
   '省略句':'白話要加「是」才自然，文言用「高尚士也」已能直接說明身分。',
@@ -3333,17 +3333,17 @@ const syntaxContrasts={
   '我不欺彼':'「我」原是受事，改到句首便成了我不欺騙他，兩人的角色互換。',
   '彼欺我':'誰對誰做事判斷正確，但少了「不」，整句便從否定變成肯定。'}],
  sxc028:['何罪之有',methods['frontZhi'],{
-  '罪何人':'「罪」在「何罪」中是罪過，若改成「罪何人」便成了要怪罪誰。',
-  '有古書':'「古書」是被談論的對象，原句問古書有何罪，並非問有沒有古書。',
-  '何罪有之':'「何罪」仍留在前面，「之」也被當成代詞，沒有把整組賓語放回「有」後。'}],
+  '還原為「古書有何罪」，請人列出古書的罪狀':'語序正確，但前文只說讀者誤解。學生反問責任怎會在書，並非請人逐條列罪。',
+  '還原為「何人有罪」，反問哪個讀者應受罰':'原句把「何」與「罪」連在一起，整組作「有」的賓語，沒有把「罪」換成「人」。',
+  '還原為「有何古書」，追問要焚燒哪一本書':'「古書」是被議論的對象，移到「有」後的應是「何罪」。話題是該不該怪書，並非選書。'}],
  sxc029:['唯師命是從',methods['frontShi'],{
-  '唯命師從':'「師命」合起來指老師的命令，拆開後便像是命令老師服從。',
-  '唯從爾命':'「爾」是聽命的人，命令來自老師，不能換成你的命令。',
-  '唯師從命':'把「師」放到「從」前當主語，就變成老師聽命，原來聽命的是「爾」。'}],
+  '「爾唯從師命」，兒子應聽勸放棄學業':'語序還原正確，卻把朋友和老師的主張調轉了。「師命子留」才是老師的吩咐。',
+  '「師唯從爾命」，老師應讓兒子自行決定':'「爾」原在句首，是聽命的人。把老師移到句首便調轉了誰服從誰。',
+  '「爾唯從友命」，兒子應聽從朋友離開':'朋友確曾勸他棄學，但「唯」和「是」之間明寫「師命」，限定了聽從的對象。'}],
  sxc030:['何憾之有',methods['frontZhi'],{
-  '憾何人':'「憾」在這裏指遺憾，組成「何憾」問有何遺憾，沒有問對誰不滿。',
-  '有此事':'「於此事」說明就哪件事而言，「有」所帶的賓語是「何憾」。',
-  '有何人':'「何」後原本是「憾」，改成「人」便把遺憾換成了人物。'}],
+  '「吾於此事有何憾」，想請別人指出他還有甚麼遺憾':'語序還原正確，但他已先說「心已安矣」，末句是再次表明態度，沒有請人解答的意思。',
+  '「吾有何事」，想不起自己曾經救助誰':'「此事」跟在「於」後，交代談論的範圍。「有」所帶的是「何憾」，不是「何事」。',
+  '「吾憾何人」，認為救助失敗應由別人負責':'「憾」在「何憾」中指遺憾，與「何」一起作賓語，沒有把某個人當成責怪的對象。'}],
  ad1q022:['徒見欺',methods['passiveJian'],{
   '看見':'若把「見」當看見，便成了旁觀別人受騙，原句說的是自己只會受騙。',
   '拜見':'「欺」是動作，並非可以拜會的人，「見」要和這個動作連讀。',
@@ -4255,6 +4255,46 @@ function choiceCoach(q,selected){
  }
  return {method:nextMethod(q)};
 }
+const translationHints={
+ trc008:{'向來客道謝':'「閉戶」和弟弟懷疑哥哥傲慢，都不符合向人致謝的情景。','即使是因為':'「實」指出真相，「即使」卻把已發生的事改成假設。'},
+ trc009:{'所厭惡的':'「欲」是希望得到，與厭惡的意思相反。','使別人定居下來':'縣令問百姓自己的心願，沒有要他們替別人安排住所。'},
+ trc010:{'收藏的財物':'「所寶」指看重的事物。老翁連賀禮也推辭，並非在列舉收藏。','各自的財產':'「和」形容兒子們的關係，沒有提及各人的家產。'},
+ trc018:{'將被巨石':'「已」表示道路現在已經受阻，不能譯成將來才發生。','開通了':'「塞」配合山崩的情景，巨石阻礙通行，沒有把路打通。'},
+ trc019:{'我替':'「為彼所欺」中，「彼」是行騙的人。「替」會把受騙者變成替人辦事的人。','很快就發覺了':'「久矣」說受騙時間長，「後始知之」也說後來才察覺。'},
+ trc020:{'為了討好君主':'「屢諫」交代臣子多次勸諫。君主為此發怒，文中沒有說臣子意在討好他。','召回了':'「逐」是趕走，與把人叫回來的方向相反。'},
+ trc028:{'有':'「莫」表示沒有任何人，若譯成「有一個人」，就把否定變成了肯定。','自己':'「我」指初到異鄉的說話人，若用「自己」就變成各人是否認識自身。'},
+ trc029:{'已經':'官吏正在請教，尚未作決定。「當」說應該怎樣做。','哪件物品呢':'上文有兩個說法不同的人，「誰」要在兩人之間選擇。'},
+ trc030:{'從不':'「唯」限定所追求的對象，沒有否定追求這個動作。','學問':'「棄書逐利」已說明弟子拋下書本去追求甚麼。'},
+ trc038:{'把他當作':'「以新茶」說用甚麼回贈，並沒有把客人比作新茶。','向他報信':'有贈詩在先，這裏的「報」是回禮，沒有傳遞消息。'},
+ trc039:{'位於':'兩山隔溪相望，這裏比較高度，沒有說東峰坐落在西峰。','低':'「高」說的是句首的東峰。保留比較雙方的次序，就不能改用「低」。'},
+ trc040:{'即將':'「遂」承接已取得的成果，並非預告將來才會超越。','老師的繪畫技巧':'「習書」在這裏指練習書法，沒有提到繪畫。'},
+ trc048:{'跳出':'弟弟已經在水裏，哥哥要進入水中才可施救。「入」點明方向。','救自己':'「之」承接先前落水的人，施救者和獲救者是兩兄弟。'},
+ trc049:{'因而加倍':'「不取」明說沒有收費，不能改成增加收費。','詢問姓名':'「無資」交代客人沒錢，提示「直」與費用有關。'},
+ trc050:{'便把孩子的家人':'村民遇到的是迷路的孩子。家人沒有出場，家是送孩子回去的地方。','接到村裏':'「還」指回到原處，方向是從發現孩子的地方回到孩子家中。'},
+ trc058:{'即使提早出發':'要保留「不早發」的否定。若改成提早出發，朋友警告的條件便相反。','忘記約定的地點':'「早發」關乎時間，「期」也指約定的時間，沒有提及忘記地點。'},
+ trc059:{'為何要分頭':'「共」表示大家合力，分頭行動不能表達這層勸告。','填平那口井呢':'「鑿一井」是挖出一口井。原文沒有說已有一口井要填平。'},
+ trc060:{'卻不發問':'上文說學生「好問」，真正欠缺的是思考。','甚麼害處呢':'「益」問好處。反問有何害處，反而會讓人以為老師認為這樣做無妨。'}
+};
+function translationCoach(q,feedback){
+ if(q?.type!=='reorder'||!q.fragments||!q.answerOrder)return null;
+ const scope=feedback.closest?.('#quiz,.lesson-content')||feedback.parentElement;
+ const nodes=scope?.querySelectorAll?.('.reorder-answer .reorder-selected');
+ if(!nodes||nodes.length!==q.answerOrder.length)return null;
+ const byText=new Map(q.fragments.map(f=>[f.text,f.id]));
+ const parts=Array.from(nodes,n=>n.textContent),ids=parts.map(text=>byText.get(text));
+ if(ids.some(id=>!id)||new Set(ids).size!==ids.length)return null;
+ const extras=parts.filter((text,i)=>!q.answerOrder.includes(ids[i]));
+ if(extras.length){
+  const hints=translationHints[q.id];
+  const reason=extras.map(t=>hints?.[t]).filter(Boolean).join('');
+  return {clue:extras.join('、'),reason:reason||'這些詞組不在參考譯文中。先核對意思，再調整位置。',method:'把所選詞組逐一對回原文，找出多譯或改變了原意的地方。'};
+ }
+ const orders=[q.answerOrder,...(q.acceptedAnswers||[]).map(v=>v.split('|'))];
+ const i=ids.findIndex((_,index)=>!orders.some(order=>ids.slice(0,index+1).every((id,j)=>order[j]===id)));
+ if(i<0)return null;
+ return {clue:parts[i],reason:'詞組都選對了。從第 '+(i+1)+' 個詞組起，排列與可接受的譯序不符。',method:'先找出誰做甚麼，再把時間、原因或條件放回相應的動作旁邊。'};
+}
+
 function appendCoach(teaching,coach,selected,why){
  teaching.appendChild(build('strong','feedback-section-title',coach.clue?'看「'+coach.clue.replaceAll('「','『').replaceAll('」','』')+'」':'你選了「'+selected+'」'));
  if(coach.reason)teaching.appendChild(build('p','feedback-explanation',coach.reason));
@@ -4281,7 +4321,7 @@ function enhance(feedback){
  if(!isCorrect&&answer)feedback.appendChild(build('div','feedback-answer feedback-answer-row',(translation?'參考譯文：':'正確答案：')+answer));
  if(why||notes.length){const teaching=isCorrect?build('details','feedback-teaching feedback-teaching-collapsed'):build('div','feedback-teaching');if(isCorrect)teaching.appendChild(build('summary','', '查看解說'));
   const selected=isCorrect?'':selectedAnswer(feedback);
-  const coach=choiceCoach(question,selected);
+  const coach=translation&&!isCorrect?translationCoach(question,feedback):choiceCoach(question,selected);
   if(coach)appendCoach(teaching,coach,selected,why);
   else if(why){teaching.appendChild(build('strong','feedback-section-title','為甚麼？'));teaching.appendChild(build('p','feedback-explanation',why))}notes.filter(line=>!coach?.reason||!line.startsWith("常見混淆")).forEach(line=>teaching.appendChild(build('p','feedback-note',line)));feedback.appendChild(teaching)}
  if(!isCorrect&&question&&window.ManyingoDrills)window.ManyingoDrills.mount(feedback,question);
@@ -4314,6 +4354,6 @@ function install(){
  scan(document);if(typeof MutationObserver!=='function'||!document.body)return;
  const observer=new MutationObserver(records=>records.forEach(record=>{if(record.target&&record.target.classList&&record.target.classList.contains('feedback'))enhance(record.target);record.addedNodes&&record.addedNodes.forEach(scan)}));observer.observe(document.body,{childList:true,subtree:true});window.ManjingoFeedbackUI.observer=observer
 }
-window.ManjingoFeedbackUI={choiceCoach,appendCoach,enhance,scan,install,instantAnswer,unlockNextNow,unlockNextSoon,questionFor,questionForScope,answerKey,explanationFromText,parseCorrectAnswer,metricLines,supportingLines,clean,installMascotStyle,installFastNextStyle,mascotFeedback,mascotFeedbackState,mascotFeedbackAsset,mascotRuntime,observer:null};
+window.ManjingoFeedbackUI={choiceCoach,translationCoach,appendCoach,enhance,scan,install,instantAnswer,unlockNextNow,unlockNextSoon,questionFor,questionForScope,answerKey,explanationFromText,parseCorrectAnswer,metricLines,supportingLines,clean,installMascotStyle,installFastNextStyle,mascotFeedback,mascotFeedbackState,mascotFeedbackAsset,mascotRuntime,observer:null};
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install()}
 })();
