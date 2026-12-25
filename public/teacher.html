@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>教師分析 · Manyingo 文言年糕</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f4;color:#172f35;font:16px/1.6 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:26px 20px 60px}header,.line,.actions,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:inherit}header{font-weight:750;color:#18634e}h1{font-size:clamp(28px,5vw,40px);letter-spacing:.04em;margin:0}h2{font-size:20px;margin:0}p{margin:6px 0}section,article,details{background:white;border:1px solid #dae4df;border-radius:16px;padding:20px}section{margin-top:20px}button,input,select{font:inherit;max-width:100%;padding:9px 13px;border:1px solid #baccc5;border-radius:10px;color:inherit;background:white;min-width:0}button,summary,select{cursor:pointer}button{font-weight:650}button:hover,summary:hover{color:#108262}button.primary{background:#126247;color:white;border-color:#126247}small,.muted,footer{color:#51676a;font-size:14px}#status{background:#e4f2ec;border-radius:10px;padding:10px 14px;margin-top:16px}#status[data-demo=true]{background:#fff1cf;color:#784c10}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}strong{display:block;font-size:28px;font-variant-numeric:tabular-nums}nav{justify-content:flex-start;margin:18px 0}nav input{flex:1 1 200px}details{margin:10px 0;padding:0;overflow-wrap:anywhere}summary{display:grid;grid-template-columns:1fr minmax(110px,28%) 72px;align-items:center;gap:16px;padding:18px}summary:after{content:'展開 ＋';font-size:14px;text-align:right}details[open] summary:after{content:'收起 −'}summary b{display:block}progress{display:block;accent-color:#208560;width:100%;height:11px}details div.body{border-top:1px solid #dae4df;padding:18px;white-space:pre-line}.wrong{color:#9c451a}footer{margin-top:22px}.actions{justify-content:flex-start}#empty{padding:40px 20px;text-align:center}#empty[hidden]{display:none}
+@media(max-width:680px){main{padding:16px 12px}.metrics{grid-template-columns:1fr 1fr;gap:8px}article,section{padding:14px}nav{gap:7px}nav select{flex:1 1 42%;font-size:14px}summary{padding:13px;grid-template-columns:1fr 90px;gap:6px}summary:after{grid-column:2}.actions{gap:7px}button{font-size:14px}}
+</style></head>
+<body><main>
+<header><span>Manyingo 文言年糕</span><a href="./index.html">返回學習首頁</a></header>
+<section><div class="line"><h1>教師分析</h1><div class="actions">
+<button class="primary" id="pick">匯入匿名報告</button><input type="file" id="file" accept=".json" hidden>
+<button id="demo">試用示例</button><button id="reset" hidden>清除</button></div></div>
+<p class="muted">只在此分頁讀取報告。關閉或重新整理即清除。請勿匯入學生名單或原始作答紀錄。</p>
+<div role="status" id="status">尚未載入報告。可先用示例查看題目表現。</div></section>
+<div id="data" hidden>
+<nav aria-label="篩選題目">
+<select id="rev" aria-label="題目版本"><option value="current">報告當時的現版</option><option value="all">所有版本</option><option value="older">其他版本</option><option value="unknown">版本不明</option></select>
+<select id="tier" aria-label="難度"><option value="">所有難度</option><option value="foundation">基礎</option><option value="application">應用</option><option value="transfer">遷移</option></select>
+<select id="skill" aria-label="技能"></select>
+<input id="search" type="search" placeholder="搜尋題號或題幹" aria-label="搜尋題號或題幹">
+</nav>
+<div class="metrics">
+<article>題目版本<strong id="total"></strong><small>同題分版計算</small></article>
+<article>首答正確率<strong id="first"></strong><small id="size"></small></article>
+<article>配對首答<strong id="paired"></strong><small>只計有首次重做者</small></article>
+<article>配對重做<strong id="again"></strong><small id="sample"></small></article>
+</div>
+<div class="line"><h2>逐題檢視</h2><select id="sort" aria-label="排序"><option value="rate">首答正確率由低至高</option><option value="count">首答人數由多至少</option><option value="id">同題版本並列</option></select></div>
+<div id="list"></div><p id="empty">沒有符合條件的題目。可切換至「所有版本」或放寬篩選。</p>
+</div>
+<footer>首答指報告期內同一帳戶對同一版本的首次有效雲端作答。每個題目版本至少有 10 人才顯示，配對統計另需 10 人重做。版本不明的紀錄不作配對。常見誤選只列現版選擇題中至少 3 人選過的首答錯項。技能及難度按產生報告時的題庫分類。報告涵蓋全站符合條件的紀錄，不代表個別班別。不同版本的學生組合可能不同。</footer>
+</main><script src="./teacher.js"></script></body></html>

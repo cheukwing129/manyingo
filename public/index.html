@@ -32,13 +32,13 @@ html.app-booting{min-height:100%;background:#fff}html.app-booting body{visibilit
 </section>
 <section class="home-view" id="homePath" data-home-view="path" hidden><div class="card" id="learningPath"></div></section>
 <section class="home-view" id="homeWeakness" data-home-view="weakness" hidden><div class="card" id="weaknessPanel"></div></section>
-<section class="home-view" id="homeResults" data-home-view="results" hidden><div class="card" id="masteryDashboard"></div></section>
+<section class="home-view" id="homeResults" data-home-view="results" hidden><div class="card" id="masteryDashboard"></div><p style="text-align:center"><a href="./teacher.html" style="color:inherit">教師分析 · 匯入匿名報告</a></p></section>
 <script defer src="./reading-drills.js"></script>
 <script src="./home-shell.js?v=selection-v1"></script>
 <script src="./catalog-runtime.js?v=ux-v2" data-includes="./content-catalog.js"></script>
 <script src="./home-runtime.js?v=ux-v2"></script>
 <script src="./learning-policy.js"></script>
-<script src="./local-learning.js?v=selection-v1"></script>
+<script defer src="./question-version.js"></script><script src="./local-learning.js?v=selection-v1"></script>
 <script src="./xp-growth.js"></script>
 <script src="./streak-milestones.js"></script>
 <script src="./daily-plan-runtime.js?v=ux-v2"></script>
@@ -65,7 +65,7 @@ function levelInfo(totalXp){return window.ManjingoXpGrowth.levelInfo(totalXp)}
 function render(){const state=progress(),l=levelInfo(state.totalXp);document.getElementById('level').textContent=l.level;document.getElementById('xp').textContent='共 '+state.totalXp+' XP';document.getElementById('streak').textContent=state.streak;document.getElementById('daily').textContent=state.todayXp+' / 20 XP';document.getElementById('dailyFill').style.width=Math.min(100,state.todayXp/20*100)+'%';document.getElementById('levelText').textContent=l.current+' / '+l.need+' XP';document.getElementById('levelFill').style.width=Math.min(100,l.current/l.need*100)+'%';}
 function normal(v){return String(v||'').replace(/[，。、；：！？\s]/g,'')}
 function cloudModule(){return import('./firebase-config.js')}
-function cloudPayload(q,answerId,value){return{answerId:answerId,questionId:q.id,kpId:q.kpId,targetSkillId:q.skillId||null,attemptCount:1,responseTimeMs:0,usedHint:false,localDate:localDate(),selectedAnswer:value}}
+function cloudPayload(q,answerId,value){return{questionVersion:globalThis.ManjingoQuestionVersion?.(q)||null,answerId:answerId,questionId:q.id,kpId:q.kpId,targetSkillId:q.skillId||null,attemptCount:1,responseTimeMs:0,usedHint:false,localDate:localDate(),selectedAnswer:value}}
 function cloudSubmit(q,answerId,value){return cloudModule().then(m=>m.ensureLogin().then(uid=>uid?m.submitAnswer(cloudPayload(q,answerId,value)):null));}
 function studyActive(){return !!(document.body&&document.body.classList.contains('study-focus'))}
 function queueCloudAnswer(q,answerId,value){const payload=cloudPayload(q,answerId,value),box=window.ManjingoAnswerOutbox;if(box&&typeof box.enqueue==='function')box.enqueue(payload,null);deferredCloudAnswers.push({q,answerId,value});if(!studyActive())scheduleCloudAnswerFlush();return payload}
