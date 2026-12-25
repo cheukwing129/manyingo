@@ -17,6 +17,12 @@ let rows=[],ticket=0;
 function node(tag,text,cls){
  const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=text;return n;
 }
+function metric(id,value,count){
+ el(id).textContent=pct(value,count);
+ const bar=el(id+'Bar');
+ bar.parentElement.hidden=!count;
+ bar.style.setProperty('--ratio',count?String(value/count):'0');
+}
 function render(){
  const query=el('search').value.toLowerCase().trim();
  const list=rows.filter(r=>(el('rev').value==='all'||kind(r)===el('rev').value)&&
@@ -43,9 +49,9 @@ function render(){
   d.append(s,body);out.append(d);
  }
  el('list').replaceChildren(out);el('empty').hidden=!!list.length;
- el('total').textContent=list.length;el('first').textContent=pct(right,n);
+ el('total').textContent=list.length;metric('first',right,n);
  el('size').textContent=n+' 組人題紀錄';el('sample').textContent=p+' 組配對';
- el('paired').textContent=pct(before,p);el('again').textContent=pct(after,p);
+ metric('paired',before,p);metric('again',after,p);
 }
 function clearReport(message){
  ticket++;rows=[];el('list').replaceChildren();el('skill').replaceChildren();

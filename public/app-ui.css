@@ -111,7 +111,7 @@ body .reorder-reset{padding:12px}
 .question-task{display:block;color:var(--ui-ink);font-size:20px;font-weight:800;line-height:1.6;overflow-wrap:anywhere}
 .question-target{color:var(--ui-green-dark);text-decoration:underline;text-decoration-color:var(--brand-warm-gold);text-underline-offset:4px;text-decoration-thickness:2px}
 /* Only the changing content moves; fixed action bars have no transformed ancestor. */
-#quiz>.question,#quiz>#answers,#lessonApp .lesson-question,#lessonOptions,#stage3VerifyOptions{animation:question-arrive .18s ease-out both}
+#quiz>.question,#lessonApp .lesson-question,#stage3Reading .stage3-prompt{animation:question-arrive .22s cubic-bezier(.2,.78,.24,1) backwards}
 body .option,#lessonApp .option{position:relative;padding-right:44px;transition:transform .1s ease,border-color .16s ease,background-color .16s ease}
 body .option:disabled,#lessonApp .option:disabled{color:var(--ui-text);opacity:1}
 body .option:not(:disabled):active,#lessonApp .option:not(:disabled):active{transform:translateY(2px) scale(.995)}
@@ -126,7 +126,7 @@ body .option:not(:disabled):active,#lessonApp .option:not(:disabled):active{tran
 .session-summary-metrics>div{animation:xp-arrive .2s ease-out both}
 .session-summary-metrics>div:nth-child(2){animation-delay:.04s}
 .session-summary-metrics>div:nth-child(3){animation-delay:.08s}
-@keyframes question-arrive{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes question-arrive{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes answer-mark{from{opacity:0;transform:translateY(-50%) scale(.8)}to{opacity:1;transform:translateY(-50%) scale(1)}}
 @keyframes xp-arrive{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:430px){.question-reading{padding:12px;font-size:16px;margin-bottom:12px}.question-task{font-size:19px}}
@@ -465,3 +465,27 @@ body.study-focus #homeToday>.reading-drill{display:none!important}
 .feedback-method strong{display:block;color:var(--ui-ink)}
 .feedback-more>summary{cursor:pointer;color:var(--ui-text);font-weight:700;font-size:max(14px,.9rem);padding:10px 0}
 .feedback-more[open]{margin-bottom:12px}
+
+/* Keep press transforms independent of the entrance. Never animate the action dock. */
+@media (prefers-reduced-motion:no-preference){
+  :is(#answers,#lessonOptions,#stage3Options,#stage3VerifyOptions)>:is(.option,[data-stage3-option],.stage3-option):enabled{
+    animation:choice-in 205ms cubic-bezier(.18,.8,.24,1) var(--choice-delay,75ms) backwards;
+  }
+  :is(#answers,#lessonOptions,#stage3Options,#stage3VerifyOptions)>:first-child{--choice-delay:0ms}
+  :is(#answers,#lessonOptions,#stage3Options,#stage3VerifyOptions)>:nth-child(2){--choice-delay:25ms}
+  :is(#answers,#lessonOptions,#stage3Options,#stage3VerifyOptions)>:nth-child(3){--choice-delay:50ms}
+  .feedback-ui.correct .feedback-result-icon{position:relative;animation:seal-in 340ms cubic-bezier(.2,.8,.3,1) backwards}
+  .feedback-ui.correct .feedback-result-icon::after{
+    content:"";position:absolute;inset:-2px;border:2px solid var(--ui-green-dark);border-radius:50%;
+    pointer-events:none;animation:seal-ring 400ms 105ms both;
+  }
+  .feedback-ui.wrong .feedback-answer-row{animation:answer-focus 280ms 45ms ease-out backwards}
+  .feedback-ui details[open]>:not(summary),.reading-drill[open]>:not(summary){animation:question-arrive 180ms ease-out backwards}
+  .app-bottom-nav .home-tab.active::after{animation:nav-stroke 250ms cubic-bezier(.22,.85,.28,1)}
+  .session-summary-metrics>div{animation-duration:320ms;animation-timing-function:cubic-bezier(.16,.85,.25,1)}
+}
+@keyframes choice-in{from{opacity:.6;translate:0 5px}to{opacity:1;translate:none}}
+@keyframes seal-in{0%{transform:scale(.58) rotate(-14deg)}62%{transform:scale(1.13) rotate(3deg)}100%{transform:none}}
+@keyframes seal-ring{from{opacity:.58;transform:scale(.8)}to{opacity:0;transform:scale(1.58)}}
+@keyframes answer-focus{from{opacity:.65;translate:-5px 0}to{opacity:1;translate:none}}
+@keyframes nav-stroke{from{scale:.2 1;opacity:.4}to{scale:1 1;opacity:1}}
