@@ -62,3 +62,45 @@ test('paired function words keep prior practice groups and avoid irrelevant labe
   assert.ok(q.misconceptionLabel.includes(label));
  }
 });
+test('transfer polysemy requires both readings without assuming the senses differ',()=>{
+ const items=pairs.filter(q=>q.id.startsWith('ctxp')&&q.difficultyTier==='transfer');
+ assert.equal(items.length,35);
+ const slots=[[0,0,0,0],[0,0,0,0]];
+ for(const q of items){
+  const [a,b]=q.a.split(' ／ '),same=a===b;
+  const senses=new Set(q.o.flatMap(v=>v.split(' ／ ')));
+  assert.equal(senses.size,2,q.id);
+  for(const left of senses)for(const right of senses)
+   assert.ok(q.o.includes(left+' ／ '+right),q.id);
+  slots[Number(same)][q.o.indexOf(q.a)]++;
+  const word=q.q.match(/甲、乙兩句的「([^」]+)」/)[1];
+  if(same)assert.ok(q.explanation.split('另例：')[1]?.includes(word),q.id);
+  for(const v of q.o.filter(v=>v!==q.a)){
+   const guide=choiceCoach(q,v);
+   assert.ok(guide.method&&guide.reason&&!guide.reason.includes('另例：'),q.id);
+   if(same)assert.ok(!guide.reason.includes(q.explanation.split('另例：')[1].slice(0,-1)),q.id);
+  }
+ }
+ assert.equal(slots[1].reduce((n,v)=>n+v,0),17);
+ assert.ok(slots.flat().every(n=>n===4||n===5));
+});
+test('polysemy coaching follows each selected meaning after shuffling and ignores retired pairs',()=>{
+ const ctx=vm.createContext({});
+ vm.runInContext(fs.readFileSync('public/server-question-index.js','utf8'),ctx);
+ function* permutations(values){
+  if(!values.length){yield [];return}
+  for(const value of values)for(const tail of permutations(values.filter(x=>x!==value)))yield [value,...tail];
+ }
+ for(const q of pairs.filter(q=>q.id.startsWith('ctxp')&&q.difficultyTier==='transfer')){
+  const db={id:q.id,...ctx.ManjingoServerQuestionIndex.get(q.id).data};
+  for(const v of previous[q.id]?.retired||[]){
+   assert.equal(verify(db,v).isCorrect,v===previous[q.id].previousAnswer,q.id);
+   assert.equal(choiceCoach(q,v),null,q.id);
+  }
+  for(const v of q.o){
+   assert.equal(verify(db,v).isCorrect,v===q.a,q.id);
+   const expected=choiceCoach(q,v);
+   for(const o of permutations(q.o))assert.deepEqual(choiceCoach({...q,o},v),expected,q.id);
+  }
+ }
+});

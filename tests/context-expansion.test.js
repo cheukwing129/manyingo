@@ -27,7 +27,7 @@ test('260 original exercises reach the normal core with distinct evidence and on
    assert.equal(marked.length,2,q.id);
    assert.ok(passage.split('\n').slice(1).every(s=>s.includes(word)),q.id);
    const [first,second]=q.a.split(' ／ ');
-   assert.notEqual(first,second);
+   if(q.difficultyTier!=='transfer')assert.notEqual(first,second);
    for(let i=0;i<2;i++)assert.equal(q.o.filter(v=>v.split(' ／ ')[i]===[first,second][i]).length,2);
   }
  }
