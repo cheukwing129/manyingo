@@ -89,3 +89,35 @@ test('manual effectiveness workflow is read-only and never scheduled',()=>{
   assert.match(cli,/row\.data\.practiceSession/);
   assert.doesNotMatch(cli,/\.set\(|\.update\(|\.delete\(|\.add\(|batch\.commit/);
 });
+
+test('retries from the cooldown or a different skill cannot look like fresh transfer',()=>{
+ const t=Date.UTC(2026,11,20),p=[practice('a','p','s','targeted',t)];
+ const rows=[answer('a','s','same',t,false),answer('a','s','early',t+60000,false),
+  answer('a','other','shared',t-H,true),answer('b','s','new',t-H,true),
+  ...['same','early','shared','new'].map(id=>answer('a','s',id,t+H,true))];
+ const [e]=buildEpisodes(p,rows,{now:t+D});
+ assert.equal(e.freshQuestionCount,1);
+ assert.equal(e.eligible,false);
+});
+
+test('paired retry rates compare identical learner/question pairs without exposing ids',()=>{
+ const t=Date.UTC(2026,11,20),now=t+3*D;
+ const rows=[answer('secret','s','unique',t,true),answer('secret','s','repeat',t,false),
+  answer('secret','s','repeat',t+2*D,false),answer('secret','other','repeat',t+D,true),
+  answer('secret','s','old',t-D,true),answer('secret','s','old',t+H,true)];
+ const report=buildEffectivenessReport([],rows,{now,days:3,minLearners:1,minEpisodes:1});
+ assert.deepEqual(report.attempts.first,{pairs:2,learners:1,accuracy:0.5});
+ assert.equal(report.attempts.pairedFirst.accuracy,0);
+ assert.equal(report.attempts.firstRetry.accuracy,1);
+ assert.equal(report.attempts.delayedRetry.pairs,1);
+ assert.doesNotMatch(JSON.stringify(report)+toMarkdown(report),/secret|unique/);
+ const small=buildEffectivenessReport([],rows,{now,days:3});
+ assert.ok(Object.values(small.attempts).every(x=>x===null));
+ assert.match(toMarkdown(small),/樣本不足/);
+});
+test('ambiguous first timestamps and missing grades are not scored as failures',()=>{
+ const t=Date.UTC(2026,11,20);
+ const rows=[answer('a','s','one',t,true),answer('a','s','one',t,false),answer('a','s','two',t,null)];
+ const result=buildEffectivenessReport([],rows,{now:t+D,minLearners:1,minEpisodes:1});
+ assert.equal(result.attempts.first,null);
+});

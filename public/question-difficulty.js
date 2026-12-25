@@ -24,15 +24,18 @@ function tierForMastery(mastery,options){
  if(opts.lastCorrect===false)index=Math.max(0,index-1);
  return TIERS[index];
 }
-function recentPosition(rotation,question){
- if(!rotation||typeof rotation.recentIds!=='function'||!question)return-1;
- const ids=rotation.recentIds(question.kpId)||[];
- return ids.map(String).indexOf(String(question.id));
-}
 function rank(list,options){
  const source=Array.isArray(list)?list.slice():[],opts=options||{},rotation=opts.rotation||fromRoot('ManjingoQuestionRotation'),target=opts.targetTier||tierForMastery(opts.mastery,opts),targetIndex=tierIndex(target),preferred=new Set((Array.isArray(opts.preferredIds)?opts.preferredIds:[]).map(String)),hasPreferred=preferred.size&&source.some(q=>preferred.has(String(q&&q.id)));
+ const targets=new Map(),histories=new Map();
  return source.map((q,index)=>{
-   const position=recentPosition(rotation,q),seen=position>=0,preferredPenalty=hasPreferred&&!preferred.has(String(q&&q.id))?100:0,distance=Math.abs(tierIndex(tierOf(q))-targetIndex),seenPenalty=seen?3:0,recencyPenalty=seen?Math.max(0,1-position/20):0;
+   const key=q?.kpId;
+   if(!targets.has(key)){
+    const local=!opts.targetTier&&opts.forKnowledgePoint?.(key);
+    targets.set(key,local?tierIndex(tierForMastery(local.mastery,local)):targetIndex);
+    histories.set(key,[]);
+    if(rotation?.recentIds)histories.set(key,(rotation.recentIds(key)||[]).map(String));
+   }
+   const position=histories.get(key).indexOf(String(q?.id)),seen=position>=0,preferredPenalty=hasPreferred&&!preferred.has(String(q&&q.id))?100:0,distance=Math.abs(tierIndex(tierOf(q))-targets.get(key)),seenPenalty=seen?3:0,recencyPenalty=seen?Math.max(0,1-position/20):0;
    return{q,index,score:preferredPenalty+distance*2+seenPenalty+recencyPenalty};
  }).sort((a,b)=>a.score-b.score||a.index-b.index).map(item=>item.q);
 }
@@ -48,7 +51,15 @@ function practiceMode(kpId){
  return targeted?'practice':'normal';
 }
 function contextFor(list,preferredIds){
- const source=Array.isArray(list)?list:[],first=source.find(q=>q&&q.kpId),kpId=first&&first.kpId,learning=fromRoot('ManjingoLocalLearning');
+ const source=Array.isArray(list)?list:[],kpId=source.find(q=>q?.kpId)?.kpId;
+ const context=knowledgeContext(kpId,preferredIds);
+ if(source.some(q=>q?.kpId!==kpId)){
+  context.forKnowledgePoint=id=>id===kpId?context:knowledgeContext(id,preferredIds);
+ }
+ return context;
+}
+function knowledgeContext(kpId,preferredIds){
+ const learning=fromRoot('ManjingoLocalLearning');
  let record={};if(kpId&&learning&&typeof learning.getKnowledge==='function'){try{record=learning.getKnowledge(kpId)||{}}catch(e){}}
  return{mastery:Number(record.mastery)||0,lastCorrect:record.lastCorrect,tierStats:record.tierStats||null,mode:practiceMode(kpId),preferredIds};
 }
