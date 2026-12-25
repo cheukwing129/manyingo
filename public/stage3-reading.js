@@ -91,7 +91,7 @@ function recordLocal(question,correct,selected){
 }
 function recordCloud(question,correct,selected){
  if(typeof root.document==='undefined')return Promise.resolve(null);
- return import('./firebase-config.js').then(module=>module.ensureLogin().then(uid=>uid?module.submitAnswer({answerId:createAnswerId(),questionId:question.id,kpId:question.kpId,isCorrect:correct,attemptCount:1,responseTimeMs:Math.max(0,Date.now()-questionStartedAt),usedHint:false,localDate:localDate(),selectedAnswer:selected,correctAnswer:answerModel(question)}):null)).catch(()=>null);
+ return import('./firebase-config.js').then(module=>module.ensureLogin().then(uid=>uid?module.submitAnswer({questionVersion:globalThis.ManjingoQuestionVersion?.(question)||null,answerId:createAnswerId(),questionId:question.id,kpId:question.kpId,isCorrect:correct,attemptCount:1,responseTimeMs:Math.max(0,Date.now()-questionStartedAt),usedHint:false,localDate:localDate(),selectedAnswer:selected,correctAnswer:answerModel(question)}):null)).catch(()=>null);
 }
 function installStyle(){
  if(!root.document||root.document.getElementById('stage3ReadingStyle'))return;
