@@ -14,12 +14,19 @@ function journey(beforeXp,earnedXp){const before=levelInfo(beforeXp),earned=amou
 function summaryMarkup(before,earned){const data=journey(before,earned),next=data.after.level===99?'已達最高等級':'再獲得 '+data.after.remaining+' XP 升級';return '<section class="xp-settlement" data-xp-before="'+data.before.total+'" data-xp-earned="'+data.earned+'" aria-label="本輪經驗結算"><div class="xp-settlement-top"><strong>本輪獲得 +'+data.earned+' XP</strong><span class="xp-level-label">Lv. '+data.after.level+'</span></div><div class="xp-track" role="progressbar" aria-label="等級經驗進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+data.after.percent+'"><i style="transform:scaleX('+data.after.percent/100+')"></i></div><p class="xp-next">'+next+'</p>'+(data.levelsGained?'<p class="xp-level-up" role="status">✦ 升級了！Lv. '+data.before.level+' → Lv. '+data.after.level+'</p>':'')+(data.newTitle?'<p class="xp-title-unlocked">稱號解鎖：'+data.newTitle+'</p>':'')+'<small>等級記錄學習投入；掌握程度請查看技能診斷。</small></section>'}
 function reduced(){return !!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches)}
 async function animateBar(host,data){const fill=host.querySelector('.xp-track i'),label=host.classList.contains('xp-settlement')?host.querySelector('.xp-level-label'):null;if(!fill||host.dataset.xpAnimated)return;host.dataset.xpAnimated='1';if(reduced()||typeof fill.animate!=='function'||!data.steps.length)return;
- for(const step of data.steps){if(!host.isConnected)return;if(label)label.textContent='Lv. '+step.level;fill.style.transform='scaleX('+step.to/100+')';const animation=fill.animate([{transform:'scaleX('+step.from/100+')'},{transform:'scaleX('+step.to/100+')'}],{duration:Math.min(650,2200/data.steps.length),easing:'ease-out'});try{await animation.finished}catch(_){return}}
- if(!host.isConnected)return;fill.style.transform='scaleX('+data.after.percent/100+')';if(label)label.textContent='Lv. '+data.after.level;
+ for(const step of data.steps){if(!host.isConnected)return;if(label)label.textContent='Lv. '+step.level;fill.style.transform='scaleX('+step.to/100+')';const animation=fill.animate([{transform:'scaleX('+step.from/100+')'},{transform:'scaleX('+step.to/100+')'}],{duration:Math.min(650,2200/data.steps.length),easing:'ease-out'});const pref=root.matchMedia?.('(prefers-reduced-motion: reduce)');
+ const finish=()=>{if(pref.matches)animation.finish()};
+ pref?.addEventListener?.('change',finish);
+ try{await animation.finished}catch(_){break}finally{pref?.removeEventListener?.('change',finish)}
+ if(reduced())break;}
+ if(!host.isConnected)return;fill.style.transform='scaleX('+data.after.percent/100+')';if(label){
+  label.textContent='Lv. '+data.after.level;
+  if(data.levelsGained&&!reduced())host.classList.add('xp-promoted');
+ }
 }
 function animateSummary(host){const panel=host&&host.querySelector&&host.querySelector('.xp-settlement');if(panel)void animateBar(panel,journey(panel.dataset.xpBefore,panel.dataset.xpEarned))}
 function decorateAnswer(feedback,earned){if(!feedback||!feedback.ownerDocument||!amount(earned)||feedback.querySelector('.xp-answer-growth'))return;const engine=root.ManjingoLocalLearning;if(!engine)return;const total=amount(engine.getProgress().totalXp),data=journey(Math.max(0,total-amount(earned)),earned),doc=feedback.ownerDocument,panel=doc.createElement('div');panel.className='xp-answer-growth';panel.innerHTML='<span class="xp-level-label">Lv. '+data.after.level+'</span><span>'+(data.after.level===99?'已達最高等級':'還差 '+data.after.remaining+' XP 升級')+'</span><div class="xp-track" role="progressbar" aria-label="等級經驗進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+data.after.percent+'"><i style="transform:scaleX('+data.after.percent/100+')"></i></div>';
- const result=feedback.querySelector('.feedback-result');if(result)result.insertAdjacentElement('afterend',panel);else feedback.appendChild(panel);void animateBar(panel,data);
+ const result=feedback.querySelector('.feedback-result');if(result)result.insertAdjacentElement('afterend',panel);else feedback.appendChild(panel);void animateBar(panel,data);root.ManyingoRewards?.flyXp(feedback,panel,data);
 }
 let homeInstalled=false;
 function installHome(){const doc=root.document,engine=root.ManjingoLocalLearning,host=doc&&typeof doc.querySelector==='function'?doc.querySelector('.player-status'):null;if(homeInstalled||!host||!engine)return false;homeInstalled=true;const panel=doc.createElement('div');panel.className='xp-home-growth';panel.innerHTML='<div class="xp-home-heading"><strong id="xpRank"></strong><span id="xpNextLevel"></span></div><div class="xp-track" role="progressbar" aria-label="等級經驗進度" aria-valuemin="0" aria-valuemax="100"><i></i></div><details class="xp-titles"><summary>稱號收藏 · 每五級解鎖</summary><div class="xp-title-list"></div><p>等級記錄學習投入，技能診斷反映掌握程度。</p></details>';host.appendChild(panel);let signature='';
@@ -1094,15 +1101,15 @@ function clearBurst(){
  burstLayer=null;
  clearTimeout(burstTimer);
 }
-function burst(level){
+function burst(level,promotion){
  const doc=root.document;
  if(!doc?.body?.append || doc.hidden || root.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
  clearBurst();
  const layer=doc.createElement('div');
  layer.className='ink-sky ink-sky-'+level;
  layer.setAttribute('aria-hidden','true');
- const count=({3:10,5:18,10:28,perfect:40})[level];
- const wide=level==='perfect'||level===10;
+ const count=({3:10,5:18,10:28,perfect:36,level:20})[level];
+ const wide=level==='perfect'||level===10||level==='level';
  for(let i=0;i<count;i++){
   const flake=doc.createElement('i'),side=i%2?-1:1;
   const rand=()=>Math.random();
@@ -1111,8 +1118,9 @@ function burst(level){
   flake.style.cssText='--x:'+side*reach+'vw;--y:-'+rise+'vh;--size:'+(5+rand()*10)+'px;--turn:'+side*(65+rand()*260)+'deg;--wait:'+rand()*160+'ms;--flight:'+((wide?920:580)+rand()*260)+'ms';
   layer.append(flake);
  }
+ root.ManyingoRewards?.decorate(layer,level,promotion,wide);
  doc.body.append(layer);burstLayer=layer;
- burstTimer=setTimeout(clearBurst,wide?1450:1100);
+ burstTimer=setTimeout(clearBurst,wide?1770:1220);
 }
 function reward(feedback,run){
  if(!feedback?.dataset||![3,5,10].includes(run))return;
@@ -1127,7 +1135,11 @@ function reward(feedback,run){
 function scoreMotion(host,correct,total){
  if(!total||!host?.querySelector)return;
  clearBurst();
- if(correct===total)burst('perfect');
+ const panel=host.querySelector('.xp-settlement');
+ const growth=panel&&xpGrowth()?.journey?.(panel.dataset.xpBefore,panel.dataset.xpEarned);
+ const promotion=growth?.levelsGained?growth:null;
+ if(correct===total)burst('perfect',promotion);
+ else if(promotion)burst('level',promotion);
  const score=host.querySelector('.session-summary-metrics strong,.stage3-summary-score');
  if(!score||!correct||!root.requestAnimationFrame)return;
  const reduced=root.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -1181,6 +1193,7 @@ function renderHomeCompletion(){if(typeof document==='undefined'||state.rendered
 function renderLessonCompletion(){if(typeof document==='undefined'||state.rendered)return false;const complete=document.querySelector('#lessonApp .lesson-complete');if(!complete||complete.classList.contains('session-summary'))return false;if(!state.active)beginFromPage();const host=complete.closest('.lesson-content')||complete.parentElement;if(!host)return false;render(host,{page:'lesson'});state.rendered=true;return true}
 function scan(rootNode){if(typeof document==='undefined')return;if(rootNode&&rootNode.matches&&rootNode.matches('.feedback'))countFeedback(rootNode);if(rootNode&&rootNode.querySelectorAll)rootNode.querySelectorAll('.feedback').forEach(countFeedback);renderHomeCompletion();renderLessonCompletion()}
 function install(){if(typeof document==='undefined')return false;if(isLesson()&&document.querySelector('.lesson-question'))beginFromPage();root.addEventListener?.('pagehide',clearBurst);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearBurst()});
  root.matchMedia?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change',event=>{if(event.matches)clearBurst()});
  document.addEventListener('click',event=>{
  if(burstLayer&&event.target?.closest?.('#next,#lessonNext,#stage3Next,#stage3Back,#stage3Retry,.home-tab,.session-summary-action,#start,#startPractice'))clearBurst();

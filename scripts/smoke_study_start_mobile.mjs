@@ -202,10 +202,11 @@ async function acceptDevice(cdp,metrics){
     const actionBefore=await actionGeometry(cdp,'#next');
     await answerVisible(cdp,'home',i%4===0);
     if(i===3){
+      check(await evaluate(cdp,"document.querySelector('.ink-award b')?.textContent==='3'"),'three-hit brush badge');
       check(await evaluate(cdp,"document.querySelector('#feedback')?.dataset.combo==='3' && getComputedStyle(document.querySelector('.ink-sky')).pointerEvents==='none'"),'three-answer celebration must leave controls usable');
     }
     await stableAction(cdp,'#next',actionBefore,'home question '+i);
-    if(i===1)await waitFor(cdp,"!!document.querySelector('#feedback .xp-answer-growth')",'answer XP progress');
+    if(i===1)await waitFor(cdp,"document.querySelectorAll('#feedback .xp-answer-growth .xp-comets i').length===5",'XP flight into answer progress');
     report.homeAnswers++;
     if(i===0){await expandedFeedback(cdp,'#feedback','#next');await screenshot(cdp,'answer-feedback');await responsiveAction(cdp);}
     await press(cdp,'#next');
@@ -373,6 +374,14 @@ async function acceptDevice(cdp,metrics){
   check(await evaluate(cdp,"document.querySelector('#xpAcceptance .xp-title-unlocked').textContent.includes('積墨學徒')"),'level-five title reward missing');
   await noHorizontalOverflow(cdp,'XP level up');
   await screenshot(cdp,'xp-level-five-unlock');
+  await evaluate(cdp,"window.ManjingoHomeRuntime.prewarmStudy().then(()=>true)");
+  await evaluate(cdp,"ManjingoSessionSummary.scoreMotion(document.querySelector('#xpAcceptance'),8,10);true");
+  check(await evaluate(cdp,"document.querySelector('.ink-sky-level .ink-award b')?.textContent==='Lv. 5'"),'level reward missing');
+  await evaluate(cdp,"ManjingoSessionSummary.scoreMotion(document.querySelector('#xpAcceptance'),10,10);true");
+  check(await evaluate(cdp,"document.querySelectorAll('.ink-sky').length===1&&document.querySelector('.ink-sky-perfect .ink-award span')?.textContent==='升至 Lv. 5'&&document.querySelectorAll('.ink-fan').length===2"),'combined promotion and perfect score');
+  await cdp.call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await waitFor(cdp,"!document.querySelector('.ink-sky')",'cancel full screen rewards');
+  await cdp.call('Emulation.setEmulatedMedia',{features:[]});
   report.xpGrowth.titleCollection=true;report.xpGrowth.levelFiveUnlock=true;
 
   console.log('BROWSER_ACCEPTANCE='+JSON.stringify(report));

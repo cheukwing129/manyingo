@@ -528,3 +528,45 @@ body.study-focus #homeToday>.reading-drill{display:none!important}
 @keyframes ink-stamp{0%{opacity:0;transform:rotate(-18deg) scale(1.6)}60%{opacity:1;transform:rotate(-8deg) scale(.92)}}
 @keyframes ink-cheer{0%,55%,100%{transform:none}28%{transform:translateY(-10px) rotate(12deg)}77%{transform:translateY(-6px) rotate(-9deg)}}
 @keyframes ink-idle{0%,100%{transform:none}38%{transform:translateY(-4px) rotate(4deg)}70%{transform:translateY(1px) rotate(-3deg)}85%{transform:translateY(-1px) rotate(1deg)}}
+
+/* Brush lettering, twin gold fireworks and the answer-to-track flight. */
+.xp-comets{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .ink-sky .ink-award{
+    position:absolute;top:max(4vh,env(safe-area-inset-top));left:50%;translate:-50% 0;
+    width:min(70vw,340px,78vh);aspect-ratio:360/122;container-type:inline-size;
+    display:flex;align-items:center;justify-content:center;gap:4%;isolation:isolate;
+    transform:rotate(-4deg);animation:award-beat 1.58s both;
+  }
+  .ink-sky-3 .ink-award,.ink-sky-5 .ink-award{width:min(60vw,270px,64vh);animation-duration:1.12s}
+  .ink-award svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;animation:award-wash .32s cubic-bezier(.15,.8,.2,1) both}
+  .ink-award b,.ink-award span{color:#ffdf94;font:900 42px/1 Georgia,"Songti TC","Noto Serif CJK TC",serif;font-size:17cqw;text-shadow:0 2px #805221;animation:award-drop .4s .1s both}
+  .ink-award span{font-size:16px;font-size:5.6cqw;color:#fff9e5;font-weight:750;letter-spacing:.06em;text-shadow:none;animation-delay:.18s}
+  .ink-sky-perfect .ink-award b,.ink-sky-level .ink-award b{font-size:13cqw}
+  .ink-gild{stroke-dasharray:1;animation:award-gild .55s .18s ease-out backwards}
+  .ink-fan{position:absolute;top:23%;width:clamp(64px,12vw,140px);aspect-ratio:1}
+  .ink-fan-left{left:5%}
+  .ink-fan-right{right:5%;top:34%;--fan-lag:.49s}
+  .ink-fan span{position:absolute;bottom:50%;left:50%;width:3px;transform-origin:50% 100%;background:linear-gradient(transparent 42%,#ecab35 94%,#fff2b4);animation:award-ray .85s var(--fan-lag,.22s) ease-out both}
+  .ink-fan span:nth-child(even){width:2px;background:linear-gradient(transparent 55%,#269887)}
+  .xp-answer-growth{position:relative}
+  .xp-comets{display:block;pointer-events:none;position:absolute;inset:0}
+  .xp-comets i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;background:#fff8c3;border-radius:50%;box-shadow:0 0 0 1px #d89521,0 0 7px 2px #ffca57;animation:xp-fly .54s var(--delay) both}
+  .xp-comets i:nth-child(even){background:#ffc053;width:6px;height:6px}
+  .xp-promoted .xp-level-label{animation:level-lift .65s ease-out}
+  .xp-promoted :is(.xp-level-up,.xp-title-unlocked){background-image:linear-gradient(110deg,transparent 35%,#ffdc82 48%,#fffef5 51%,transparent 63%);background-size:320% 100%;animation:level-shine .94s ease-out both}
+  .xp-promoted .xp-title-unlocked{animation-delay:.14s}
+}
+@keyframes award-wash{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes award-gild{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes award-beat{0%{opacity:0;translate:-50% -12px}15%,74%{opacity:1;translate:-50% 0}100%{opacity:0;translate:-50% -16px}}
+@keyframes award-drop{0%{opacity:0;transform:scale(1.48) rotate(6deg)}60%{opacity:1;transform:scale(.94)}100%{transform:none}}
+@keyframes award-ray{0%{opacity:0;transform:scaleY(.08)}25%{opacity:.95}100%{opacity:0;transform:scaleY(1.24) translateY(-24%)}}
+@keyframes xp-fly{
+  0%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.35);animation-timing-function:ease-out}
+  37%{opacity:1;transform:translate(var(--mx),var(--my));animation-timing-function:ease-in}
+  88%{opacity:1;transform:translate(var(--tx),var(--ty))}
+  100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(1.8)}
+}
+@keyframes level-lift{35%{transform:scale(1.2);color:var(--ui-green-dark)}}
+@keyframes level-shine{from{background-position:100% 0}to{background-position:0 0}}
