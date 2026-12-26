@@ -775,7 +775,7 @@ body.study-focus #studyFocusBar:has(>.study-xp){
   #studyFocusBar .study-xp{font-size:11px}
   #studyFocusBar .study-progress-text{white-space:nowrap;min-width:0}
 }
-@media(min-width:1024px) and (min-height:520px){
+@media(min-width:900px) and (min-height:520px){
   .study-xp:has(+#lessonApp){width:100%;padding-inline:0;background:var(--ui-surface)}
   .study-xp+#lessonApp .lesson-content>.lesson-question{top:64px;max-height:calc(100dvh - 174px - env(safe-area-inset-bottom,0px))}
 }
