@@ -83,6 +83,69 @@ return{VERSION,fragments,answerOrder,mode,isSelectAndOrder,requiredCount,encode,
   if(!/^(?:《[^》]+》)?$/.test(prefix)||quote.length<5||!/[，。；、：]/.test(quote)||!tail||/^(?:與|和|、|及|或)/.test(tail))return {reading:'',prompt:text};
   return {reading:text.slice(0,end+1),prompt:tail};
  }
+ // Some older cards put only a glossary in the reading block. Move the
+ // quoted source out of the task, keeping comparisons and translations intact.
+ function extractSource(task){
+  const match=task.match(/^(.*?)(「[^」]+」)([\s\S]+)$/);
+  if(!match)return null;
+  const [,lead,quote,tail]=match;
+  if(lead==='比較'){
+   const pair=tail.match(/^與(「[^」]+」)。(.*)$/);
+   return pair?{source:quote+'\n'+pair[1],task:'比較以上兩句。'+pair[2]}:null;
+  }
+  if(lead==='若把')return {source:quote,task:'若把原句'+tail};
+  if(lead==='翻譯《鴻門宴》')return {source:'《鴻門宴》'+quote,task:'翻譯原句'+tail};
+  if(lead==='讀小段：')return {source:quote,task:tail};
+  if(lead&&!/^《[^》]+》(寫宋榮子)?$/.test(lead))return null;
+  const intro=tail.startsWith('的')?'句中':tail.startsWith('中')?'句':tail.startsWith('屬於')?'原句':tail.startsWith('，')?'句中':'';
+  return {source:lead+quote,task:(intro+tail).replace('句中的「為」在句中','「為」在句中').replace('句中的核心主幹','原句的核心主幹')};
+ }
+ function noteAnchor(note){
+  // A note may describe the context or a name abbreviated in the passage.
+  const special=[
+   ['這裡的莊子','莊子'],['郯子、萇弘','老聃'],['項伯、項莊','項伯'],
+   ['項羽、曹無傷','項羽'],['霸上、關中','霸上'],['入、出','入'],
+   ['諸葛亮、揚雄','諸葛'],['陶淵明','陶淵明'],['第一個「青」','青'],
+   ['這段是諸葛亮','臣'],['此段把','']
+  ];
+  const override=special.find(([prefix])=>note.startsWith(prefix));
+  return override?override[1]:note.split(/[＝是指即，]/)[0].replace(/[「」]/g,'')||note.match(/^是[心鳥]/)?.[0]||'';
+ }
+ function annotated(part){
+  if(!part.reading.startsWith('【閱讀材料】'))return null;
+  const lines=part.reading.slice('【閱讀材料】'.length).split('\n');
+  const index=lines.findIndex(line=>/^(輔助註釋|詞語註|人物註)：/.test(line));
+  if(index<0)return null;
+  const glossary=lines.splice(index,1)[0].split('：').slice(1).join('：');
+  const extras=lines.filter(line=>/^(情境|試譯)：/.test(line));
+  let source=lines.filter(line=>!extras.includes(line)).join('\n'),task=part.prompt.slice('\n\n問題：'.length);
+  if(!source){
+   const extracted=extractSource(task);
+   if(!extracted)return null;
+   ({source,task}=extracted);
+  }
+  const notes=glossary.replace(/。$/,'').split('；').filter(Boolean).map(text=>{
+   const word=noteAnchor(text);
+   const title=source.match(/^《[^》]+》/);
+   let start=word?source.indexOf(word,title?title[0].length:0):-1;
+   if(word==='弈'&&source.includes('善弈'))start=source.indexOf('善弈')+1;
+   return {text,end:start<0?Infinity:start+word.length};
+  }).sort((a,b)=>a.end-b.end);
+  let pos=0,body='',list='';
+  notes.forEach(({text,end},i)=>{
+   const num=i+1;
+   if(Number.isFinite(end)){
+    body+=escape(source.slice(pos,end))+'<sup class="note-ref">'+num+'</sup>';
+    pos=end;
+   }
+   list+='<span role="listitem"><b>'+num+'.</b><span>'+escape(text)+'。</span></span>';
+  });
+  body+=escape(source.slice(pos));
+  const reading='<span class="reading-title">【閱讀材料】</span>'+body+
+   '<span class="reading-notes" role="list" aria-label="註釋">'+list+'</span>'+
+   extras.map(line=>'<span class="reading-extra">'+escape(line)+'</span>').join('');
+  return {reading,prompt:'問題：'+task};
+ }
  function markup(question){
   const text=typeof question==='string'?question:question&&question.q,part=parts(text);
   // Emphasise only the quoted target in the question, never a guessed answer
@@ -98,8 +161,11 @@ return{VERSION,fragments,answerOrder,mode,isSelectAndOrder,requiredCount,encode,
    const [left,right]=part.reading.split(target[1]);
    reading=escape(left)+'<mark class="reading-focus">'+escape(target[1])+'</mark>'+escape(right);
   }
-  const prompt=escape(part.prompt).replace(/^中(?=的?「)/,'<span class="sentence-lead">中</span>').replace(/(不正確|不符合|不恰當|不屬於|不適合|有誤)/g,'<strong class="question-negative">$1</strong>').replace(/「([^「」\n]{1,16})」/g,'<strong class="question-target">「$1」</strong>');
-  return (part.reading?'<span class="question-reading">'+reading+'</span>':'')+'<span class="question-task">'+prompt+'</span>';
+  const notes=annotated(part);
+  // Keep the source for grading, rotation and feedback after reordering.
+  const original=notes?' data-source-question="'+escape(text)+'"':'';
+  const prompt=escape(notes?notes.prompt:part.prompt).replace(/^中(?=的?「)/,'<span class="sentence-lead">中</span>').replace(/(不正確|不符合|不恰當|不屬於|不適合|有誤)/g,'<strong class="question-negative">$1</strong>').replace(/「([^「」\n]{1,16})」/g,'<strong class="question-target">「$1」</strong>');
+  return (part.reading?'<span class="question-reading"'+original+'>'+(notes?notes.reading:reading)+'</span>':'')+'<span class="question-task">'+prompt+'</span>';
  }
  return {escape,parts,markup};
 });
@@ -614,7 +680,15 @@ function choose(list,preferredIds){
  return candidate;
 }
 function clean(value){return String(value||'').replace(/\s+/g,' ').trim()}
-function rememberNode(node){if(!node||!node.matches)return false;const questionNode=node.matches('.question,.lesson-question')?node:node.querySelector&&node.querySelector('.question,.lesson-question');if(!questionNode)return false;const text=clean(questionNode.textContent),content=catalog();if(!text||!content||!Array.isArray(content.questions))return false;const question=content.questions.find(q=>clean(q&&q.q)===text);return question?remember(question):false}
+function rememberNode(node){
+ const selector='.question,.lesson-question';
+ const el=node?.matches?.(selector)?node:node?.querySelector?.(selector);
+ if(!el)return false;
+ const text=clean(el.firstElementChild?.dataset?.sourceQuestion||el.textContent),questions=catalog()?.questions;
+ if(!text||!Array.isArray(questions))return false;
+ const q=questions.find(item=>clean(item?.q)===text);
+ return q?remember(q):false
+}
 function install(){const doc=root.document||(root.window&&root.window.document);if(!doc)return false;rememberNode(doc);if(observer||typeof MutationObserver!=='function'&&!root.MutationObserver)return true;const Observer=root.MutationObserver||(root.window&&root.window.MutationObserver);if(typeof Observer!=='function'||!doc.body)return true;observer=new Observer(records=>records.forEach(record=>record.addedNodes&&record.addedNodes.forEach(rememberNode)));observer.observe(doc.body,{childList:true,subtree:true});return true}
 function clear(){const s=store();if(!s)return false;try{s.removeItem(KEY);return true}catch(e){return false}}
 const api={KEY,MAX_PER_KP,SENTENCE_HISTORY_KEY,MAX_SENTENCES,idOf,kpOf,hash32,stableShuffle,arrangeOptions,balanceChoiceQuestions,balanceCatalogChoices,sentenceOf,recentIds,recentSentenceIds,seenIds,remember,rank,select,choose,rememberNode,install,clear};
@@ -976,7 +1050,7 @@ function reteachOnPage(){return /概念重教/.test(categoryText())}
 function beginFromPage(){if(state.active)return snapshot();const lesson=isLesson(),params=lessonParams();return reset({page:lesson?'lesson':'home',targeted:lesson&&params.get('mode')==='practice',remedial:remedialOnPage(),reteach:reteachOnPage(),kpId:lesson?params.get('kpId'):null,skillId:lesson?params.get('skillId'):null})}
 function xpInfo(text){const raw=clean(text),m=raw.match(/(?:本題獲得[： ]*|本題\s*\+|\+)(\d+)\s*XP/i);return{found:!!m,xp:m?Math.max(0,Number(m[1])||0):0}}
 function parseXp(text){return xpInfo(text).xp}
-function questionFor(feedback){const catalog=content();if(!catalog||!Array.isArray(catalog.questions)||!feedback)return null;const scope=feedback.closest&&((feedback.closest('#quiz'))||(feedback.closest('.lesson-content'))||(feedback.parentElement)),node=scope&&scope.querySelector&&scope.querySelector('.question,.lesson-question'),text=clean(node&&node.textContent);if(!text)return null;return catalog.questions.find(q=>clean(q&&q.q)===text)||null}
+function questionFor(feedback){const catalog=content();if(!catalog||!Array.isArray(catalog.questions)||!feedback)return null;const scope=feedback.closest&&((feedback.closest('#quiz'))||(feedback.closest('.lesson-content'))||(feedback.parentElement)),node=scope&&scope.querySelector&&scope.querySelector('.question,.lesson-question'),text=clean(node?.firstElementChild?.dataset?.sourceQuestion||node?.textContent);if(!text)return null;return catalog.questions.find(q=>clean(q&&q.q)===text)||null}
 function kpLabel(kpId){const catalog=content(),kp=catalog&&Array.isArray(catalog.knowledgePoints)?catalog.knowledgePoints.find(item=>String(item.kpId)===String(kpId)):null;return kp?clean(kp.content||kp.type||kp.kpId):clean(kpId)}
 function expectedFeedbackXp(feedback,raw,correct){const info=xpInfo(raw);if(info.found)return info.xp;if(!correct)return 0;const q=questionFor(feedback);if(!q)return 0;const baseXp=Number(q.baseXp!=null?q.baseXp:q.xp!=null?q.xp:8)||8,policy=root.ManjingoLearningPolicy;if(policy&&typeof policy.calculateXp==='function')return Math.max(0,Number(policy.calculateXp({baseXp,isCorrect:true,usedHint:false,attemptCount:1}))||0);return Math.max(1,Math.round(baseXp))}
 // A single transient layer. Keep controls, focus and the reading column clear.

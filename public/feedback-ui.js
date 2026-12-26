@@ -10,7 +10,7 @@ function installMascotStyle(){
 function installFastNextStyle(){return false}
 function questionForScope(scope){
  const content=window.ManjingoContent;if(!content||!Array.isArray(content.questions)||!scope||!scope.querySelector)return null;
- const node=scope.querySelector('.question,.lesson-question'),text=clean(node&&node.textContent);if(!text)return null;
+ const node=scope.querySelector('.question,.lesson-question'),text=clean(node?.firstElementChild?.dataset?.sourceQuestion||node?.textContent);if(!text)return null;
  return content.questions.find(q=>clean(q&&q.q)===text)||null;
 }
 function questionFor(feedback){
