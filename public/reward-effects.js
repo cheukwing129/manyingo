@@ -46,6 +46,56 @@ function fireworks(doc,layer){
   layer.append(fan);
  }
 }
+// SessionSummary owns the count. Observe its completion marker, never count
+// clicks or increment on feedback re-renders (e.g. a remote XP correction).
+function installCompanion(doc,meter){
+ const buddy=doc.createElement('div');
+ buddy.className='study-buddy';
+ buddy.setAttribute('role','status');
+ buddy.setAttribute('aria-atomic','true');
+ buddy.innerHTML='<span class="buddy-art"><img alt="" width="46" height="46"></span><span class="buddy-caption"><strong></strong><small></small></span>';
+ meter.append(buddy);
+ const face=buddy.querySelector('img'),count=buddy.querySelector('strong'),caption=buddy.querySelector('small');
+ let current,timer,observer;
+ function render(mood){
+  const run=root.ManjingoSessionSummary?.snapshot?.().run||0;
+  const tier=run>=10?10:run>=5?5:run>=3?3:0;
+  const name=({3:'漸入佳境',5:'勢如破竹',10:'下筆如神'})[tier]||'';
+  const status=({sad:'再試一次',thinking:'細讀前後句',neutral:'一起練習',happy:'答對了'})[mood];
+  const label=run?'連續答對 '+run+' 題':'小墨靈 · '+status;
+  if(face.dataset.mood!==mood){
+   face.dataset.mood=mood;
+   face.src='./mascot/v2/'+mood+'.svg';
+  }
+  buddy.dataset.tier=tier;
+  buddy.dataset.run=run;
+  buddy.title=label;
+  buddy.setAttribute('aria-label',label);
+  count.textContent=run?'×'+run:'';
+  caption.textContent=name||(run?'連擊':status);
+ }
+ function feedback(){
+  if(!current?.isConnected||current.dataset.sessionSummaryCounted!=='1')return;
+  clearTimeout(timer);
+  observer?.disconnect();
+  render(current.classList.contains('correct')?'happy':'sad');
+ }
+ return function bind(next){
+  if(next===current)return;
+  observer?.disconnect();
+  clearTimeout(timer);
+  current=next;
+  if(!next)return;
+  render('neutral');
+  timer=setTimeout(()=>{if(next.isConnected)render('thinking')},15000);
+  if(root.MutationObserver){
+   observer=new root.MutationObserver(feedback);
+   observer.observe(next,{attributes:true,attributeFilter:['data-session-summary-counted']});
+  }
+  feedback();
+ };
+}
+
 // Keep a single destination outside the replaceable question and feedback.
 let syncMeter;
 function installStudyMeter(doc){
@@ -56,6 +106,7 @@ function installStudyMeter(doc){
  meter.innerHTML='<div class="study-xp-line"><b></b><span></span></div><div class="xp-track" role="progressbar" aria-label="升級經驗值" aria-valuemin="0" aria-valuemax="100"><i></i></div>';
  const label=meter.querySelector('b'),value=meter.querySelector('span');
  const track=meter.querySelector('.xp-track'),fill=track.firstElementChild;
+ const bindBuddy=installCompanion(doc,meter);
  let last,frame;
  function paint(info,full=false){
   const max=info.level===99;
@@ -71,6 +122,7 @@ function installStudyMeter(doc){
    doc.body.classList.contains('study-focus')&&doc.getElementById('studyFocusBar');
   const xp=root.ManjingoXpGrowth,engine=root.ManjingoLocalLearning;
   if(!host||!xp||!engine?.getProgress){
+   bindBuddy(null);
    if(meter.isConnected)meter.remove();
    if(frame)root.cancelAnimationFrame(frame);
    last=undefined;return;
@@ -79,6 +131,7 @@ function installStudyMeter(doc){
    if(lesson)host.insertBefore(meter,lesson);
    else host.appendChild(meter);
   }
+  bindBuddy(doc.getElementById(lesson?'lessonFeedback':'feedback'));
   const end=xp.levelInfo(engine.getProgress().totalXp);
   if(last===end.total)return;
   const start=last;
