@@ -32,15 +32,15 @@ function clearBurst(){
  burstLayer=null;
  clearTimeout(burstTimer);
 }
-function burst(level){
+function burst(level,promotion){
  const doc=root.document;
  if(!doc?.body?.append || doc.hidden || root.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
  clearBurst();
  const layer=doc.createElement('div');
  layer.className='ink-sky ink-sky-'+level;
  layer.setAttribute('aria-hidden','true');
- const count=({3:10,5:18,10:28,perfect:40})[level];
- const wide=level==='perfect'||level===10;
+ const count=({3:10,5:18,10:28,perfect:36,level:20})[level];
+ const wide=level==='perfect'||level===10||level==='level';
  for(let i=0;i<count;i++){
   const flake=doc.createElement('i'),side=i%2?-1:1;
   const rand=()=>Math.random();
@@ -49,8 +49,9 @@ function burst(level){
   flake.style.cssText='--x:'+side*reach+'vw;--y:-'+rise+'vh;--size:'+(5+rand()*10)+'px;--turn:'+side*(65+rand()*260)+'deg;--wait:'+rand()*160+'ms;--flight:'+((wide?920:580)+rand()*260)+'ms';
   layer.append(flake);
  }
+ root.ManyingoRewards?.decorate(layer,level,promotion,wide);
  doc.body.append(layer);burstLayer=layer;
- burstTimer=setTimeout(clearBurst,wide?1450:1100);
+ burstTimer=setTimeout(clearBurst,wide?1770:1220);
 }
 function reward(feedback,run){
  if(!feedback?.dataset||![3,5,10].includes(run))return;
@@ -65,7 +66,11 @@ function reward(feedback,run){
 function scoreMotion(host,correct,total){
  if(!total||!host?.querySelector)return;
  clearBurst();
- if(correct===total)burst('perfect');
+ const panel=host.querySelector('.xp-settlement');
+ const growth=panel&&xpGrowth()?.journey?.(panel.dataset.xpBefore,panel.dataset.xpEarned);
+ const promotion=growth?.levelsGained?growth:null;
+ if(correct===total)burst('perfect',promotion);
+ else if(promotion)burst('level',promotion);
  const score=host.querySelector('.session-summary-metrics strong,.stage3-summary-score');
  if(!score||!correct||!root.requestAnimationFrame)return;
  const reduced=root.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -119,6 +124,7 @@ function renderHomeCompletion(){if(typeof document==='undefined'||state.rendered
 function renderLessonCompletion(){if(typeof document==='undefined'||state.rendered)return false;const complete=document.querySelector('#lessonApp .lesson-complete');if(!complete||complete.classList.contains('session-summary'))return false;if(!state.active)beginFromPage();const host=complete.closest('.lesson-content')||complete.parentElement;if(!host)return false;render(host,{page:'lesson'});state.rendered=true;return true}
 function scan(rootNode){if(typeof document==='undefined')return;if(rootNode&&rootNode.matches&&rootNode.matches('.feedback'))countFeedback(rootNode);if(rootNode&&rootNode.querySelectorAll)rootNode.querySelectorAll('.feedback').forEach(countFeedback);renderHomeCompletion();renderLessonCompletion()}
 function install(){if(typeof document==='undefined')return false;if(isLesson()&&document.querySelector('.lesson-question'))beginFromPage();root.addEventListener?.('pagehide',clearBurst);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearBurst()});
  root.matchMedia?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change',event=>{if(event.matches)clearBurst()});
  document.addEventListener('click',event=>{
  if(burstLayer&&event.target?.closest?.('#next,#lessonNext,#stage3Next,#stage3Back,#stage3Retry,.home-tab,.session-summary-action,#start,#startPractice'))clearBurst();
