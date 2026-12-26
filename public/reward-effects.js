@@ -46,9 +46,80 @@ function fireworks(doc,layer){
   layer.append(fan);
  }
 }
-// Keep the trail in the answer panel so it follows scrolling and disappears
-// with the question. Read layout once, after the answer has been mounted.
+// Keep a single destination outside the replaceable question and feedback.
+let syncMeter;
+function installStudyMeter(doc){
+ const lesson=doc.getElementById('lessonApp'),quiz=doc.getElementById('quiz');
+ if(!lesson&&!quiz)return;
+ const meter=doc.createElement('div');
+ meter.className='study-xp';
+ meter.innerHTML='<div class="study-xp-line"><b></b><span></span></div><div class="xp-track" role="progressbar" aria-label="升級經驗值" aria-valuemin="0" aria-valuemax="100"><i></i></div>';
+ const label=meter.querySelector('b'),value=meter.querySelector('span');
+ const track=meter.querySelector('.xp-track'),fill=track.firstElementChild;
+ let last,frame;
+ function paint(info,full=false){
+  const max=info.level===99;
+  const percent=full?100:info.percent;
+  label.textContent='Lv. '+info.level;
+  value.textContent=max?'已滿級':(full?info.need:info.current)+' / '+info.need+' XP';
+  track.setAttribute('aria-valuenow',Math.round(percent));
+  track.setAttribute('aria-valuetext',label.textContent+'，'+value.textContent);
+  fill.style.transform='scaleX('+percent/100+')';
+ }
+ function sync(){
+  const host=lesson?lesson.querySelector('.lesson-question')&&lesson.parentElement:
+   doc.body.classList.contains('study-focus')&&doc.getElementById('studyFocusBar');
+  const xp=root.ManjingoXpGrowth,engine=root.ManjingoLocalLearning;
+  if(!host||!xp||!engine?.getProgress){
+   if(meter.isConnected)meter.remove();
+   if(frame)root.cancelAnimationFrame(frame);
+   last=undefined;return;
+  }
+  if(!meter.isConnected){
+   if(lesson)host.insertBefore(meter,lesson);
+   else host.appendChild(meter);
+  }
+  const end=xp.levelInfo(engine.getProgress().totalXp);
+  if(last===end.total)return;
+  const start=last;
+  last=end.total;
+  if(frame)root.cancelAnimationFrame(frame);
+  meter.title=xp.titleFor(end.level)+(end.level===99?' · 已滿級':' · 尚餘 '+end.remaining+' XP 升級');
+  if(start==null||start>=last||reduced()||doc.hidden||!root.requestAnimationFrame){
+   paint(end);return;
+  }
+  const from=xp.levelInfo(start),up=end.level>from.level;
+  const begin=root.performance.now();
+  function tick(now){
+   const t=Math.max(0,Math.min(1,(now-begin-180)/(up?820:470)));
+   if(t===1){
+    paint(end);frame=0;
+    if(!reduced())track.animate?.([{boxShadow:'0 0 9px #efad35'},{boxShadow:'none'}],360);
+    return;
+   }
+   if(up&&t>=.48&&t<.62)paint(from,true);
+   else{
+    const current=up?(t<.48?start+from.remaining*t/.48:end.base+end.current*(t-.62)/.38):start+(last-start)*t;
+    paint(xp.levelInfo(Math.floor(current)));
+   }
+   frame=root.requestAnimationFrame(tick);
+  }
+  frame=root.requestAnimationFrame(tick);
+ }
+ for(const event of ['manjingo:study-mode-enter','manjingo:study-mode-exit','manjingo:learning-state-changed','manjingo:account-sync-state','pageshow','storage'])
+  root.addEventListener(event,sync);
+ if(root.MutationObserver)new root.MutationObserver(sync).observe(lesson||quiz,{childList:true});
+ syncMeter=sync;
+ sync();
+}
+
 function flyXp(feedback,panel,data){
+ syncMeter?.();
+ const destination=panel.ownerDocument?.querySelector?.('.study-xp');
+ if(destination&&feedback.closest?.('#quiz,#lessonApp')){
+  panel.remove();
+  panel=destination;
+ }
  if(!root.requestAnimationFrame||reduced()||!data.earned)return;
  root.requestAnimationFrame(()=>{
   if(!panel.isConnected||reduced()||panel.ownerDocument.hidden)return;
@@ -102,6 +173,7 @@ function wash(direction){
  cleanup=setTimeout(stopSweep,760);
 }
 if(root.document){
+ if(root.document.getElementById)installStudyMeter(root.document);
  root.addEventListener('pagehide',stopSweep);
  root.addEventListener('manjingo:study-mode-enter',()=>wash('study'));
  root.addEventListener('manjingo:study-mode-exit',stopSweep);
