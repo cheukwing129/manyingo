@@ -108,7 +108,11 @@ function installStudyMeter(doc){
  }
  for(const event of ['manjingo:study-mode-enter','manjingo:study-mode-exit','manjingo:learning-state-changed','manjingo:account-sync-state','pageshow','storage'])
   root.addEventListener(event,sync);
- if(root.MutationObserver)new root.MutationObserver(sync).observe(lesson||quiz,{childList:true});
+ if(root.MutationObserver)new root.MutationObserver(()=>{
+  // A new question must not inherit flying points from the last viewport.
+  meter.querySelectorAll('.xp-comets').forEach(trail=>trail.remove());
+  sync();
+ }).observe(lesson||quiz,{childList:true});
  syncMeter=sync;
  sync();
 }
@@ -122,16 +126,23 @@ function flyXp(feedback,panel,data){
  }
  if(!root.requestAnimationFrame||reduced()||!data.earned)return;
  root.requestAnimationFrame(()=>{
-  if(!panel.isConnected||reduced()||panel.ownerDocument.hidden)return;
+  if(!panel.isConnected||!feedback.isConnected||reduced()||panel.ownerDocument.hidden)return;
   const badge=feedback.querySelector('.feedback-xp'),track=panel.querySelector('.xp-track');
   if(!badge||!track||typeof track.animate!=='function')return;
-  const from=badge.getBoundingClientRect(),to=track.getBoundingClientRect(),base=panel.getBoundingClientRect();
+  const from=badge.getBoundingClientRect(),to=track.getBoundingClientRect(),base=destination===panel?{left:0,top:0}:panel.getBoundingClientRect();
   if(!from.width||!to.width)return;
   const start=from.left+from.width/2-base.left,top=from.top+from.height/2-base.top;
   const end=to.left-base.left+Math.max(4,Math.min(to.width-4,to.width*data.steps[0].to/100));
   const bottom=to.top+to.height/2-base.top;
   const trail=panel.ownerDocument.createElement('span');
   trail.className='xp-comets';
+  if(destination===panel){
+   // Bound the flight to the viewport even on rotation. The fixed home
+   // header has a transform, so offset its layer back to viewport origin.
+   const bar=panel.closest('#studyFocusBar')?.getBoundingClientRect();
+   Object.assign(trail.style,{position:'fixed',overflow:'hidden',inset:'auto',
+    width:'100vw',height:'100dvh',left:-(bar?.left||0)+'px',top:-(bar?.top||0)+'px'});
+  }
   trail.setAttribute('aria-hidden','true');
   for(let i=0;i<5;i++){
    const spark=panel.ownerDocument.createElement('i');
