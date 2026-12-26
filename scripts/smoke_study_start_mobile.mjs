@@ -220,9 +220,13 @@ async function acceptDevice(cdp,metrics){
   await noHorizontalOverflow(cdp,'home quiz');
   for(let i=0;i<24;i++){
     if(await evaluate(cdp,"!!document.querySelector('#quiz .done')"))break;
+    if(i===4)check(await evaluate(cdp,"document.querySelector('.study-buddy')?.dataset.run==='3'"),'combo persists on next question');
     const actionBefore=await actionGeometry(cdp,'#next');
     await answerVisible(cdp,'home',i%4===0);
+    check(await evaluate(cdp,"document.querySelector('.study-buddy')?.dataset.run===String(ManjingoSessionSummary.snapshot().run)"),'companion agrees with session run');
+    if(i===0||i===4)check(await evaluate(cdp,"document.querySelector('.study-buddy')?.dataset.tier==='0' && document.querySelector('.buddy-art img')?.dataset.mood==='sad'"),'wrong answer resets glow');
     if(i===3){
+      check(await evaluate(cdp,"document.querySelector('.study-buddy')?.dataset.tier==='3'"),'three-hit companion glow');
       check(await evaluate(cdp,"document.querySelector('.ink-award b')?.textContent==='3'"),'three-hit brush badge');
       check(await evaluate(cdp,"document.querySelector('#feedback')?.dataset.combo==='3' && getComputedStyle(document.querySelector('.ink-sky')).pointerEvents==='none'"),'three-answer celebration must leave controls usable');
     }
@@ -348,6 +352,7 @@ async function acceptDevice(cdp,metrics){
   await press(cdp,'#startPractice');
   let sawContext=false;
   for(let i=0;i<3;i++){
+    check(await evaluate(cdp,"document.querySelectorAll('.study-buddy').length===1 && document.querySelector('.study-buddy').dataset.run===String(ManjingoSessionSummary.snapshot().run)"),'lesson companion before answer');
     check(await evaluate(cdp,"!!document.querySelector('.lesson-question .question-task')"),'lesson prompt lacks presentation layer');
     check(await evaluate(cdp,"document.querySelector('.study-xp + #lessonApp') && document.querySelector('.study-xp .xp-track').getBoundingClientRect().width>0"),'lesson XP visible before answer');
     const context=await evaluate(cdp,"document.querySelector('.lesson-question')?.textContent.startsWith('【閱讀材料】')");
@@ -390,7 +395,7 @@ async function acceptDevice(cdp,metrics){
     await cdp.call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     await waitFor(cdp,"!document.querySelector('.ink-sky')",'reduced motion clears active celebration',600);
     check(await evaluate(cdp,"(ManjingoSessionSummary.reward(document.createElement('div'),5),!document.querySelector('.ink-sky'))"),'reduced motion created a particle layer');
-    check(await evaluate(cdp,"Array.from(document.querySelectorAll('.lesson-question,#lessonOptions,.feedback-xp,.feedback-mascot img')).every(e=>getComputedStyle(e).animationName==='none')"),'reduced motion still animates');
+    check(await evaluate(cdp,"Array.from(document.querySelectorAll('.lesson-question,#lessonOptions,.feedback-xp,.feedback-mascot img,.buddy-art,.buddy-art img')).every(e=>getComputedStyle(e).animationName==='none')"),'reduced motion still animates');
     await cdp.call('Emulation.setEmulatedMedia',{features:[]});
     // Activate the fixed control with a real keyboard event.
     const previousQuestion=await evaluate(cdp,"document.querySelector('.lesson-question').textContent");
