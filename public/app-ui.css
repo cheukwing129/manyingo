@@ -489,3 +489,42 @@ body.study-focus #homeToday>.reading-drill{display:none!important}
 @keyframes seal-ring{from{opacity:.58;transform:scale(.8)}to{opacity:0;transform:scale(1.58)}}
 @keyframes answer-focus{from{opacity:.65;translate:-5px 0}to{opacity:1;translate:none}}
 @keyframes nav-stroke{from{scale:.2 1;opacity:.4}to{scale:1 1;opacity:1}}
+
+/* Moling's ink and gold celebrations */
+.feedback-ui[data-combo] .feedback-mascot-message,#stage3Feedback[data-combo]::before{
+  display:inline-block;padding:2px 8px;border-radius:8px;background:#fff0be;color:#754408;font-weight:850;
+}
+#stage3Feedback[data-combo]::before{content:"連續答對 " attr(data-combo) " 題！"}
+.session-summary-icon.mascot-celebrate{position:relative}
+.ink-ring{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--ui-border);stroke-width:2.4;transform:rotate(-90deg)}
+.ink-ring circle+circle{stroke:var(--ui-green-dark)}
+.ink-ring+img{position:relative}
+.ink-seal{position:absolute;bottom:2%;right:3%;padding:4px 6px;transform:rotate(-9deg);border:3px double #fff3c1;border-radius:7px;background:#a33424;color:#fff6d7;font:900 15px/1.1 serif;letter-spacing:.08em}
+.ink-sky{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .streak-heading .streak-mascot:not(.celebrating *){transform-origin:72% 20%;animation:ink-idle 6s ease-in-out infinite}
+  .ink-sky{display:block;position:fixed;inset:0;z-index:2147483000;overflow:hidden;pointer-events:none;contain:strict}
+  .ink-sky::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 28% 62% at left 80%,#ffc44140,transparent),radial-gradient(ellipse 28% 62% at right 80%,#55d3b535,transparent);animation:ink-glow 850ms both}
+  .ink-sky i{position:absolute;bottom:12%;left:0;width:var(--size);height:var(--size);border-radius:53% 47% 66% 34%;background:radial-gradient(circle at 35% 25%,#68c6b2,#177c77 60%,#114563);animation:ink-flight var(--flight) var(--wait) linear both}
+  .ink-sky i:nth-child(even){left:auto;right:0}
+  .ink-sky i:nth-child(3n){background:#73c5b2;border-radius:50%;width:6px;height:6px}
+  .ink-sky i:nth-child(4n+1),.ink-sky i:nth-child(4n+2){background:linear-gradient(135deg,#ffef94,#d79316);border-radius:0;clip-path:polygon(50% 0,63% 35%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 35%)}
+  .ink-sky-perfect i{bottom:3%}
+  .ink-ring circle+circle{animation:ink-draw 700ms cubic-bezier(.2,.78,.25,1) backwards}
+  .ink-seal{animation:ink-stamp 360ms 460ms backwards}
+  .feedback-ui[data-combo] .feedback-mascot-message{animation:seal-in 360ms ease-out}
+  .feedback-ui[data-combo] .feedback-mascot img{animation:ink-cheer .8s ease-out,moling-sway var(--moling-sway-period) ease-in-out infinite}
+  :is(.session-summary-metrics strong,.stage3-summary-score)[data-tally]{position:relative;-webkit-text-fill-color:transparent;font-variant-numeric:tabular-nums}
+  [data-tally]::before{content:attr(data-tally);position:absolute;inset:0;-webkit-text-fill-color:currentColor}
+}
+@keyframes ink-flight{
+  0%{transform:scale(.2);opacity:0;animation-timing-function:cubic-bezier(.22,.58,.45,1)}
+  12%{opacity:.95}
+  56%{transform:translate(calc(var(--x)*.72),var(--y)) rotate(var(--turn));opacity:.65;animation-timing-function:ease-in}
+  100%{transform:translate(var(--x),calc(var(--y) + 23vh)) rotate(calc(var(--turn)*1.6)) scale(.4);opacity:0}
+}
+@keyframes ink-glow{0%,100%{opacity:0}25%{opacity:1}}
+@keyframes ink-draw{from{stroke-dasharray:0 100}}
+@keyframes ink-stamp{0%{opacity:0;transform:rotate(-18deg) scale(1.6)}60%{opacity:1;transform:rotate(-8deg) scale(.92)}}
+@keyframes ink-cheer{0%,55%,100%{transform:none}28%{transform:translateY(-10px) rotate(12deg)}77%{transform:translateY(-6px) rotate(-9deg)}}
+@keyframes ink-idle{0%,100%{transform:none}38%{transform:translateY(-4px) rotate(4deg)}70%{transform:translateY(1px) rotate(-3deg)}85%{transform:translateY(-1px) rotate(1deg)}}
