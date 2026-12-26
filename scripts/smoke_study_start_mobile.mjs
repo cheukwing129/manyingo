@@ -125,7 +125,7 @@ async function noHorizontalOverflow(cdp,label){
 async function answerVisible(cdp,mode,wrong){
   const lesson=mode==='lesson',stage3=mode==='stage3';
   const host=lesson?'#lessonOptions':stage3?'#stage3Options':'#answers',questionSelector=lesson?'.lesson-question':stage3?'#stage3Reading .stage3-prompt':'#quiz .question';
-  const q=await evaluate(cdp,`(()=>{const text=document.querySelector(${JSON.stringify(questionSelector)})?.textContent;return window.ManjingoContent.questions.find(q=>q.q===text||q.prompt===text)})()`);
+  const q=await evaluate(cdp,`(()=>{const node=document.querySelector(${JSON.stringify(questionSelector)}),text=node?.firstElementChild?.dataset.sourceQuestion||node?.textContent;return window.ManjingoContent.questions.find(q=>q.q===text||q.prompt===text)})()`);
   check(q,'visible question could not be matched to catalog');
   if(q.type==='reorder'){
     const fragments=q.fragments.map((part,i)=>typeof part==='object'?part:{id:'p'+(i+1),text:part});

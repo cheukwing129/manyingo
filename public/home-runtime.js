@@ -625,7 +625,15 @@ function choose(list,preferredIds){
  return candidate;
 }
 function clean(value){return String(value||'').replace(/\s+/g,' ').trim()}
-function rememberNode(node){if(!node||!node.matches)return false;const questionNode=node.matches('.question,.lesson-question')?node:node.querySelector&&node.querySelector('.question,.lesson-question');if(!questionNode)return false;const text=clean(questionNode.textContent),content=catalog();if(!text||!content||!Array.isArray(content.questions))return false;const question=content.questions.find(q=>clean(q&&q.q)===text);return question?remember(question):false}
+function rememberNode(node){
+ const selector='.question,.lesson-question';
+ const el=node?.matches?.(selector)?node:node?.querySelector?.(selector);
+ if(!el)return false;
+ const text=clean(el.firstElementChild?.dataset?.sourceQuestion||el.textContent),questions=catalog()?.questions;
+ if(!text||!Array.isArray(questions))return false;
+ const q=questions.find(item=>clean(item?.q)===text);
+ return q?remember(q):false
+}
 function install(){const doc=root.document||(root.window&&root.window.document);if(!doc)return false;rememberNode(doc);if(observer||typeof MutationObserver!=='function'&&!root.MutationObserver)return true;const Observer=root.MutationObserver||(root.window&&root.window.MutationObserver);if(typeof Observer!=='function'||!doc.body)return true;observer=new Observer(records=>records.forEach(record=>record.addedNodes&&record.addedNodes.forEach(rememberNode)));observer.observe(doc.body,{childList:true,subtree:true});return true}
 function clear(){const s=store();if(!s)return false;try{s.removeItem(KEY);return true}catch(e){return false}}
 const api={KEY,MAX_PER_KP,SENTENCE_HISTORY_KEY,MAX_SENTENCES,idOf,kpOf,hash32,stableShuffle,arrangeOptions,balanceChoiceQuestions,balanceCatalogChoices,sentenceOf,recentIds,recentSentenceIds,seenIds,remember,rank,select,choose,rememberNode,install,clear};
