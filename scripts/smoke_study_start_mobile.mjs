@@ -336,8 +336,19 @@ async function acceptDevice(cdp,metrics){
   // Exercise the real milestone card, persistence, collection and study-mode deferral.
   await navigate(cdp,'/');
   await waitFor(cdp,"!!document.querySelector('#streakMilestones')",'streak card');
+  check(await evaluate(cdp,"getComputedStyle(document.querySelector('.moling-lids')).animationName==='moling-blink'"),'idle companion blink missing');
+  await press(cdp,'.streak-friend');
+  check(await evaluate(cdp,"!!document.querySelector('.moling-speech').textContent"),'companion did not respond');
+  check(await evaluate(cdp,`(()=>{
+    const show=ManjingoHomeShell.showView;
+    show('path'); show('today');
+    const wash=document.querySelector('.ink-wash.wash-back');
+    show('today');
+    return wash&&wash.isConnected&&document.querySelectorAll('.ink-wash').length===1&&getComputedStyle(wash).pointerEvents==='none';
+  })()`),'rapid view changes must not stack or replay transitions');
   await evaluate(cdp,`(()=>{const today=window.ManjingoStreakMilestones.dateKey(),state=JSON.parse(localStorage.getItem('manjingo_progress_cache'));Object.assign(state,{todayDate:today,todayXp:20,streak:5,longestStreak:5,lastGoalDate:today,streakCelebratedThrough:0});localStorage.setItem('manjingo_progress_cache',JSON.stringify(state));dispatchEvent(new Event('storage'));return true})()`);
   await waitFor(cdp,"document.querySelector('#streakDays').textContent==='5'&&!document.querySelector('#streakCelebration').hidden",'five day reward');
+  check(await evaluate(cdp,"document.querySelector('#streakCelebration>span').textContent==='5'&&getComputedStyle(document.querySelector('.moling-lids')).display==='none'"),'medal or celebration expression incorrect');
   await press(cdp,'.streak-collection summary');
   check(await evaluate(cdp,"document.querySelectorAll('.streak-badge.earned').length===1"),'five day badge missing');
   await noHorizontalOverflow(cdp,'streak collection');
@@ -361,6 +372,7 @@ async function acceptDevice(cdp,metrics){
   }
   await cdp.call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   check(await evaluate(cdp,"getComputedStyle(document.querySelector('#streakCelebration')).animationName==='none'"),'streak ignores reduced motion');
+  check(await evaluate(cdp,"(ManjingoHomeShell.showView('path'),ManjingoHomeShell.showView('today'),!document.querySelector('.ink-wash')&&getComputedStyle(document.querySelector('.moling-lids')).visibility==='hidden')"),'reduced motion should omit wash and blinking');
   await cdp.call('Emulation.setEmulatedMedia',{features:[]});
   report.streakMilestones={rewardDays:[5,10],reloadDeduplication:true,studyDeferral:true,badgesSurviveExpiry:true,widths:[320,390,768,1440]};
   await cdp.call('Emulation.setDeviceMetricsOverride',currentDevice==='mobile'?{width:390,height:844,deviceScaleFactor:3,mobile:true}:{width:1280,height:900,deviceScaleFactor:1,mobile:false});

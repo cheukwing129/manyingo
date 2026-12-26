@@ -72,10 +72,51 @@ function flyXp(feedback,panel,data){
  });
 }
 
+// Only the edge artwork moves. Never transform a panel containing fixed controls.
+let sweep,cleanup;
+function stopSweep(){
+ clearTimeout(cleanup);
+ sweep?.remove();
+ sweep=null;
+}
+function wash(direction){
+ stopSweep();
+ const doc=root.document;
+ if(!doc?.body||doc.hidden||reduced()||doc.querySelector('.ink-sky'))return;
+ const frame=doc.createElement('div');
+ frame.className='ink-wash wash-'+direction;
+ frame.setAttribute('aria-hidden','true');
+ frame.innerHTML=`<svg viewBox="0 0 960 120" preserveAspectRatio="none" focusable="false">
+  <path fill="#6db9af" opacity=".46" d="M0 0H960V9Q857 5 754 20T590 31Q452 29 330 60T120 85Q61 93 0 117Z"/>
+  <path fill="#1b7779" opacity=".7" d="M0 0H960V4Q875 3 766 11L786 13Q605 13 454 37L509 27Q305 57 220 57L251 54Q79 71 0 104Z"/>
+  <path fill="#0c3941" d="M0 0H930Q774 4 641 10L680 6Q520 10 397 27L425 20Q259 40 172 46L203 39Q89 47 0 87Z"/>
+  <g fill="#186163"><circle cx="44" cy="110" r="4"/><circle cx="62" cy="104" r="2"/><circle cx="145" cy="91" r="3"/><circle cx="303" cy="68" r="2"/></g>
+  <g fill="none" stroke="#ffcf6d" stroke-linecap="round">
+   <path stroke-width="3" pathLength="1" d="M-6 74Q103 34 305 33T630 13Q742 2 975 5"/>
+   <path pathLength="1" d="M-4 89Q110 45 295 39T731 10"/>
+  </g>
+ </svg>`;
+ if(direction==='study')frame.append(frame.firstElementChild.cloneNode(true));
+ sweep=frame;
+ doc.body.append(frame);
+ cleanup=setTimeout(stopSweep,760);
+}
+if(root.document){
+ root.addEventListener('pagehide',stopSweep);
+ root.addEventListener('manjingo:study-mode-enter',()=>wash('study'));
+ root.addEventListener('manjingo:study-mode-exit',stopSweep);
+ root.document.addEventListener('visibilitychange',()=>{if(root.document.hidden)stopSweep()});
+ root.document.addEventListener('click',event=>{
+  if(event.target.closest?.('#startPractice,#startRemedialPractice,#startConceptReteach'))wash('study');
+  else if(sweep&&event.target.closest?.('.option,.reorder-piece,#next,#lessonNext'))stopSweep();
+ },true);
+ root.matchMedia?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change',stopSweep);
+}
 function decorate(layer,level,promotion,wide){
+ stopSweep();
  const doc=layer.ownerDocument;
  if(wide)fireworks(doc,layer);
  layer.append(brushAward(doc,level,promotion));
 }
-root.ManyingoRewards={decorate,flyXp};
+root.ManyingoRewards={decorate,flyXp,wash};
 })(window);

@@ -22,13 +22,37 @@ function model(progress={},now=Date.now()){
 }
 function badgeName(days){return names[days]||'持之以恆'}
 let installed=false,rendering=false,signature='',celebration=0,collectionLimit=20;
+// Align the lids to the open eyes in complete.svg. A celebration uses separate
+// smiling artwork, so the lids are hidden during that state.
+function installGreeting(card){
+ const friend=card.querySelector('.streak-friend');
+ const speech=friend.querySelector('.moling-speech');
+ friend.querySelector('.streak-mascot').insertAdjacentHTML('beforeend',`<svg class="moling-lids" viewBox="0 0 256 256" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="lid-warm"><stop stop-color="#ddd5c6"/><stop offset="1" stop-color="#faedd8"/></linearGradient>
+   <linearGradient id="lid-light"><stop stop-color="#fdf1dd"/><stop offset="1" stop-color="#f6ebdb"/></linearGradient></defs>
+  <g transform="translate(94 117.5) rotate(13)"><ellipse rx="9.7" ry="9.8" fill="url(#lid-warm)"/><path d="M-7 1 Q0 7 7 1"/></g>
+  <g transform="translate(145.5 129.5) rotate(13)"><ellipse rx="9.7" ry="9.8" fill="url(#lid-light)"/><path d="M-7 1 Q0 7 7 1"/></g>
+ </svg>`);
+ let timer,index=0;
+ const greetings=['我在這裏！','一起練習吧！','慢慢讀，不急。'];
+ function finish(){clearTimeout(timer);friend.classList.remove('greeting');speech.textContent=''}
+ friend.addEventListener('click',()=>{
+  if(friend.classList.contains('greeting')){finish();return}
+  speech.textContent=greetings[index++%greetings.length];
+  friend.classList.add('greeting');
+  timer=setTimeout(finish,2200);
+ });
+ root.addEventListener('manjingo:study-mode-enter',finish);
+ root.addEventListener('pagehide',finish);
+}
 function install(){
  const doc=root.document,engine=()=>root.ManjingoLocalLearning;
  if(installed||!doc||!doc.getElementById('plan')||!engine())return false;
  installed=true;
  const card=doc.createElement('section');card.id='streakMilestones';card.className='card streak-card';card.setAttribute('aria-labelledby','streakTitle');
- card.innerHTML='<div class="streak-heading"><div><span class="streak-eyebrow" id="streakTitle">每天一點，累積成章</span><div class="streak-number"><strong id="streakDays">0</strong><span>天連續學習</span></div></div><img class="streak-mascot" src="./mascot/v2/complete.svg" alt="" width="72" height="80"></div><p class="streak-today" id="streakToday" aria-live="polite"></p><div class="streak-celebration" id="streakCelebration" hidden><span aria-hidden="true">✦</span><div><strong id="streakCelebrationTitle"></strong><span id="streakCelebrationText"></span></div><button type="button" aria-label="收起達標慶祝">收下</button></div><div class="streak-next"><span id="streakNext"></span><strong id="streakRemaining"></strong></div><div class="streak-steps" id="streakSteps" role="progressbar" aria-label="前往下一個五天里程碑" aria-valuemin="0" aria-valuemax="5"><i></i><i></i><i></i><i></i><i></i></div><div class="streak-foot"><span id="streakBest"></span><span>每日 20 XP · 香港時間換日</span></div><details class="streak-collection"><summary id="streakCollectionTitle">紀念章收藏</summary><div class="streak-badges" id="streakBadges"></div><button class="streak-more" type="button" hidden>顯示更多</button><p>每連續學習 5 天，解鎖一枚紀念章。中斷後仍保留收藏與最長紀錄。</p></details>';
+ card.innerHTML='<div class="streak-heading"><div><span class="streak-eyebrow" id="streakTitle">每天一點，累積成章</span><div class="streak-number"><strong id="streakDays">0</strong><span>天連續學習</span></div></div><button type="button" class="streak-friend" aria-label="跟小墨靈打招呼"><span class="streak-mascot"><img src="./mascot/v2/complete.svg" alt="" width="72" height="72"></span><span aria-live="polite" class="moling-speech"></span></button></div><p class="streak-today" id="streakToday" aria-live="polite"></p><div class="streak-celebration" id="streakCelebration" hidden><span aria-hidden="true">✦</span><div><strong id="streakCelebrationTitle"></strong><span id="streakCelebrationText"></span></div><button type="button" aria-label="收起達標慶祝">收下</button></div><div class="streak-next"><span id="streakNext"></span><strong id="streakRemaining"></strong></div><div class="streak-steps" id="streakSteps" role="progressbar" aria-label="前往下一個五天里程碑" aria-valuemin="0" aria-valuemax="5"><i></i><i></i><i></i><i></i><i></i></div><div class="streak-foot"><span id="streakBest"></span><span>每日 20 XP · 香港時間換日</span></div><details class="streak-collection"><summary id="streakCollectionTitle">紀念章收藏</summary><div class="streak-badges" id="streakBadges"></div><button class="streak-more" type="button" hidden>顯示更多</button><p>每連續學習 5 天，解鎖一枚紀念章。中斷後仍保留收藏與最長紀錄。</p></details>';
  doc.getElementById('plan').insertAdjacentElement('afterend',card);
+ installGreeting(card);
  const el=id=>doc.getElementById(id);
  function render(){
   if(rendering)return;rendering=true;
@@ -53,13 +77,14 @@ function install(){
    card.querySelector('.streak-more').hidden=limit>=total;
    if(!active&&state.celebrate){
     celebration=state.celebrate;
+    el('streakCelebration').firstElementChild.textContent=String(celebration);
     el('streakCelebrationTitle').textContent='連續 '+celebration+' 天，紀念章解鎖！';
     el('streakCelebrationText').textContent='「'+badgeName(celebration)+'」已加入收藏';
     engine().acknowledgeStreakMilestone(celebration);
    }
    el('streakCelebration').hidden=!celebration;
    card.classList.toggle('celebrating',!!celebration);
-   card.querySelector('.streak-mascot').src=celebration?'./mascot/v2/celebrate.svg':'./mascot/v2/complete.svg';
+   card.querySelector('.streak-mascot img').src=celebration?'./mascot/v2/celebrate.svg':'./mascot/v2/complete.svg';
   }finally{rendering=false}
  }
  el('streakCelebration').querySelector('button').onclick=()=>{celebration=0;signature='';render()};
