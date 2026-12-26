@@ -215,6 +215,7 @@ async function acceptDevice(cdp,metrics){
   const report={device:currentDevice,metrics,homeAnswers:0,lessonAnswers:0};
   acceptanceReport.devices.push(report);
   await evaluate(cdp,`window.__acceptanceLearning={sources:[],methods:Object.fromEntries(['submit','syncRemoteResult','syncGamification','syncRemoteSkillState','syncRemoteConceptState','resolveQuestionMisconceptions'].map(name=>[name,window.ManjingoLocalLearning[name]]))};window.addEventListener('manjingo:learning-state-changed',event=>window.__acceptanceLearning.sources.push(event.detail.source));true`);
+  check(await evaluate(cdp,"document.querySelector('#studyFocusBar .study-xp .xp-track')?.getBoundingClientRect().width>0"),'XP visible before first answer');
   await screenshot(cdp,'first-question');
   await noHorizontalOverflow(cdp,'home quiz');
   for(let i=0;i<24;i++){
@@ -226,7 +227,8 @@ async function acceptDevice(cdp,metrics){
       check(await evaluate(cdp,"document.querySelector('#feedback')?.dataset.combo==='3' && getComputedStyle(document.querySelector('.ink-sky')).pointerEvents==='none'"),'three-answer celebration must leave controls usable');
     }
     await stableAction(cdp,'#next',actionBefore,'home question '+i);
-    if(i===1)await waitFor(cdp,"document.querySelectorAll('#feedback .xp-answer-growth .xp-comets i').length===5",'XP flight into answer progress');
+    if(i===1)await waitFor(cdp,"document.querySelectorAll('#studyFocusBar .study-xp .xp-comets i').length===5",'XP flight into persistent study meter');
+    check(await evaluate(cdp,"document.querySelectorAll('#studyFocusBar .study-xp').length===1&&!document.querySelector('#feedback .xp-answer-growth')"),'one XP meter after answer');
     report.homeAnswers++;
     if(i===0){await expandedFeedback(cdp,'#feedback','#next');await screenshot(cdp,'answer-feedback');await responsiveAction(cdp);}
     await press(cdp,'#next');
@@ -347,6 +349,7 @@ async function acceptDevice(cdp,metrics){
   let sawContext=false;
   for(let i=0;i<3;i++){
     check(await evaluate(cdp,"!!document.querySelector('.lesson-question .question-task')"),'lesson prompt lacks presentation layer');
+    check(await evaluate(cdp,"document.querySelector('.study-xp + #lessonApp') && document.querySelector('.study-xp .xp-track').getBoundingClientRect().width>0"),'lesson XP visible before answer');
     const context=await evaluate(cdp,"document.querySelector('.lesson-question')?.textContent.startsWith('【閱讀材料】')");
     if(context){
       sawContext=true;
