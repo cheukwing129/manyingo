@@ -570,3 +570,42 @@ body.study-focus #homeToday>.reading-drill{display:none!important}
 }
 @keyframes level-lift{35%{transform:scale(1.2);color:var(--ui-green-dark)}}
 @keyframes level-shine{from{background-position:100% 0}to{background-position:0 0}}
+
+/* Home companion and milestone medal */
+.streak-heading .streak-friend{position:relative;display:grid;place-items:center;flex:0 0 72px;height:80px;border:0;background:transparent;padding:0;cursor:pointer;border-radius:50%;box-shadow:none}
+.streak-friend .streak-mascot{position:relative;display:block;width:72px;height:72px;pointer-events:none}
+.streak-mascot img,.moling-lids{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.moling-lids{visibility:hidden}
+.moling-lids path{stroke:#192635;stroke-linecap:round;stroke-width:4.3;fill:none}
+.celebrating .moling-lids{display:none}
+.moling-speech{position:absolute;top:-15px;right:-5px;white-space:nowrap;pointer-events:none;background:#103d43;color:#fff6d9;font-size:12px;font-weight:750;line-height:1.6;border-radius:12px;padding:2px 9px}
+.moling-speech:empty{display:none}
+.moling-speech::after{content:"";position:absolute;right:34%;top:100%;border:5px solid transparent;border-top-color:#103d43}
+.streak-celebration>span{display:grid;place-items:center;flex:0 0 auto;min-width:40px;min-height:40px;padding:3px;box-sizing:border-box;background:linear-gradient(135deg,#fff4bb,#e9b953 75%,#fff4bb);border:3px double #9c702b;border-radius:50%;color:#51350e;font:900 18px Georgia,serif;box-shadow:0 2px 0 #ae7a24}
+.ink-wash{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .streak-friend:not(.greeting) .moling-lids{visibility:visible;animation:moling-blink 8.3s linear infinite}
+ .streak-friend.greeting .moling-lids{visibility:visible;animation:moling-hello-eyes .82s both}
+ .streak-heading .streak-friend.greeting .streak-mascot{animation:moling-hello .74s ease-out both}
+ .streak-friend.greeting .moling-speech{animation:moling-greet 2.2s both}
+ .streak-celebration>span{animation:medal-arrive .7s .12s both}
+ .streak-celebration,.streak-badge.earned{position:relative;overflow:hidden}
+ .streak-celebration::after,.streak-collection[open] .streak-badge.earned:nth-child(-n+4)::after{
+   content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 32%,#fff8dba6 49%,transparent 66%);pointer-events:none;animation:medal-light .86s .34s both
+ }
+ .ink-wash{display:block;position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:40;contain:strict}
+ .ink-wash svg{position:absolute;top:0;left:0;width:100%;height:clamp(42px,9vh,90px);animation:ink-edge .48s both;transform-origin:top left}
+ .ink-wash.wash-back{transform:scaleX(-1)}
+ .ink-wash.wash-study svg{height:clamp(68px,16vh,170px);animation-duration:.69s}
+ .ink-wash.wash-study svg+svg{top:auto;bottom:0;rotate:180deg;transform-origin:center}
+ .ink-wash.wash-study{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+ .ink-wash [pathLength]{stroke-dasharray:1;animation:ink-edge-line .4s ease-out both}
+}
+@keyframes moling-blink{0%,27%,29.8%,74%,76.8%,80%,82.8%,100%{opacity:0}27.8%,29%,74.8%,76%,80.8%,82%{opacity:1}}
+@keyframes moling-hello-eyes{0%,35%,55%,100%{opacity:0}42%,49%{opacity:1}}
+@keyframes moling-hello{0%,100%{transform:none}30%{transform:translateY(-6px) rotate(12deg)}60%{transform:translateY(1px) rotate(-8deg)}82%{transform:rotate(4deg)}}
+@keyframes moling-greet{0%,100%{opacity:0;transform:translateY(4px)}12%,89%{opacity:1;transform:none}}
+@keyframes medal-arrive{0%{opacity:0;transform:rotate(-28deg) scale(.55)}60%{transform:rotate(6deg) scale(1.12)}100%{opacity:1;transform:none}}
+@keyframes medal-light{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes ink-edge{0%{clip-path:inset(0 100% 0 0);opacity:0}30%{opacity:.88}57%{clip-path:inset(0);opacity:.7}100%{clip-path:inset(0 0 0 65%);opacity:0}}
+@keyframes ink-edge-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
