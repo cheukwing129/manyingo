@@ -103,9 +103,7 @@ return{VERSION,fragments,answerOrder,mode,isSelectAndOrder,requiredCount,encode,
  function noteAnchor(note){
   // A note may describe the context or a name abbreviated in the passage.
   const special=[
-   ['這裡的莊子','莊子'],['郯子、萇弘','老聃'],['項伯、項莊','項伯'],
-   ['項羽、曹無傷','項羽'],['霸上、關中','霸上'],['入、出','入'],
-   ['諸葛亮、揚雄','諸葛'],['陶淵明','陶淵明'],['第一個「青」','青'],
+   ['這裡的莊子','莊子'],['陶淵明','陶淵明'],['第一個「青」','青'],
    ['這段是諸葛亮','臣'],['此段把','']
   ];
   const override=special.find(([prefix])=>note.startsWith(prefix));
@@ -124,22 +122,37 @@ return{VERSION,fragments,answerOrder,mode,isSelectAndOrder,requiredCount,encode,
    if(!extracted)return null;
    ({source,task}=extracted);
   }
+  const title=source.match(/^《[^》]+》/);
+  const groups={
+   '郯子、萇弘、師襄、老聃':['郯子','萇弘','師襄','老聃'],
+   '項伯、項莊':['項伯'],'項羽、曹無傷':['項羽','曹無傷'],
+   '霸上、關中':['霸上','關中'],'入、出':['入','出'],'諸葛亮、揚雄':['諸葛','子雲']
+  };
   const notes=glossary.replace(/。$/,'').split('；').filter(Boolean).map(text=>{
-   const word=noteAnchor(text);
-   const title=source.match(/^《[^》]+》/);
-   let start=word?source.indexOf(word,title?title[0].length:0):-1;
-   if(word==='弈'&&source.includes('善弈'))start=source.indexOf('善弈')+1;
-   return {text,end:start<0?Infinity:start+word.length};
-  }).sort((a,b)=>a.end-b.end);
+   const key=Object.keys(groups).find(prefix=>text.startsWith(prefix));
+   const words=key?groups[key]:[noteAnchor(text)];
+   const matches=words.map(word=>{
+    let start=word?source.indexOf(word,title?title[0].length:0):-1;
+    if(word==='弈'&&source.includes('善弈'))start=source.indexOf('善弈')+1;
+    return {word,start,end:start+word.length};
+   }).filter(m=>m.start>=0);
+   return {text,matches};
+  }).sort((a,b)=>(a.matches[0]?.start??Infinity)-(b.matches[0]?.start??Infinity));
   let pos=0,body='',list='';
-  notes.forEach(({text,end},i)=>{
+  const refs=[];
+  notes.forEach(({text,matches},i)=>{
    const num=i+1;
-   if(Number.isFinite(end)){
-    body+=escape(source.slice(pos,end))+'<sup class="note-ref">'+num+'</sup>';
-    pos=end;
-   }
-   list+='<span role="listitem"><b>'+num+'.</b><span>'+escape(text)+'。</span></span>';
+   const entry='<b>'+num+'.</b><span>'+escape(text)+'。</span>';
+   // A passage-wide comment has no single word to link to.
+   list+='<span role="listitem">'+(matches.length?'<button type="button" class="note-line" data-note="'+num+'" aria-pressed="false">'+entry+'</button>':'<span class="note-line">'+entry+'</span>')+'</span>';
+   matches.forEach(m=>refs.push({...m,num}));
   });
+  refs.sort((a,b)=>a.start-b.start);
+  for(const {word,start,end,num} of refs){
+   if(start<pos)continue;
+   body+=escape(source.slice(pos,start))+'<button type="button" class="note-word" data-note="'+num+'" aria-pressed="false" aria-label="'+escape(word)+'，註釋 '+num+'">'+escape(word)+'<sup class="note-ref">'+num+'</sup></button>';
+   pos=end;
+  }
   body+=escape(source.slice(pos));
   const reading='<span class="reading-title">【閱讀材料】</span>'+body+
    '<span class="reading-notes" role="list" aria-label="註釋">'+list+'</span>'+
@@ -167,6 +180,27 @@ return{VERSION,fragments,answerOrder,mode,isSelectAndOrder,requiredCount,encode,
   const prompt=escape(notes?notes.prompt:part.prompt).replace(/^中(?=的?「)/,'<span class="sentence-lead">中</span>').replace(/(不正確|不符合|不恰當|不屬於|不適合|有誤)/g,'<strong class="question-negative">$1</strong>').replace(/「([^「」\n]{1,16})」/g,'<strong class="question-target">「$1」</strong>');
   return (part.reading?'<span class="question-reading"'+original+'>'+(notes?notes.reading:reading)+'</span>':'')+'<span class="question-task">'+prompt+'</span>';
  }
+ function selectNote(event){
+  const control=event.target?.closest?.('button[data-note]');
+  const reading=control?.closest('.question-reading');
+  if(!reading)return;
+  const selected=control.getAttribute('aria-pressed')==='true'?'':control.dataset.note;
+  let partner=null;
+  for(const item of reading.querySelectorAll('button[data-note]')){
+   const active=item.dataset.note===selected;
+   item.setAttribute('aria-pressed',String(active));
+   if(active&&!partner&&item.classList.contains('note-line')!==control.classList.contains('note-line'))partner=item;
+  }
+  if(!partner)return;
+  const bounds=partner.getBoundingClientRect();
+  const dock=reading.closest('#quiz,#lessonApp')?.querySelector('.question-actions');
+  const bottom=dock?.getBoundingClientRect().top||window.innerHeight;
+  if(bounds.top<0||bounds.bottom>Math.min(bottom,window.innerHeight)){
+   partner.scrollIntoView({block:'center',behavior:'instant'});
+   if(event.detail===0)partner.focus({preventScroll:true});
+  }
+ }
+ if(typeof document!=='undefined')document.addEventListener?.('click',selectNote);
  return {escape,parts,markup};
 });
 ;

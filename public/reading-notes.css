@@ -1,0 +1,22 @@
+/* Numbered notes stay with the passage even when text size is increased. */
+.question-reading .reading-title{display:block;font-size:.85em;font-weight:750;color:var(--ui-green-dark);margin-bottom:.3em}
+.question-reading .note-ref{font-size:.68em;line-height:0;vertical-align:super;color:var(--ui-green-dark);font-weight:800;margin-inline:.12em;white-space:nowrap}
+.question-reading .reading-notes{display:grid;gap:.32em;margin-top:.8em;padding-top:.65em;border-top:1px solid var(--ui-border-strong);color:var(--ui-text);font-size:max(14px,.88em);line-height:1.65}
+.reading-notes .note-line{display:grid;grid-template-columns:1.5em minmax(0,1fr);text-align:left}
+.reading-notes b{color:var(--ui-green-dark);font-variant-numeric:tabular-nums}
+.question-reading .reading-extra{display:block;margin-top:.75em}
+.question-reading button[data-note]{
+  appearance:none;border:0;margin:0;background:none;box-shadow:none;transform:none;
+  font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;border-radius:4px;
+  padding:0;vertical-align:baseline;scroll-margin-block:5rem;white-space:normal
+}
+.question-reading button.note-word{display:inline;white-space:nowrap;text-decoration:underline dotted var(--ui-green-dark);text-underline-offset:.22em}
+.question-reading .note-line{width:100%;min-height:30px;align-items:baseline}
+.question-reading button[data-note]:focus-visible{outline:2px solid var(--ui-green-dark);outline-offset:2px}
+.question-reading button[data-note][aria-pressed=true]{background:#ffe7a5;color:#423009;box-shadow:0 0 0 2px #ffe7a5}
+.question-reading button[aria-pressed=true] :is(b,sup){color:#654100}
+@media(hover:hover){.question-reading button[data-note][aria-pressed=false]:hover{background:var(--ui-green-soft)}}
+.report-prompt{--ui-green-dark:#146449;--ui-border-strong:#bfd4cb;--ui-text:#304c45;--ui-green-soft:#dcf2ea}
+.report-prompt .question-reading{display:block;line-height:1.85;background:#f4f8f6;border-radius:10px;padding:12px;margin-bottom:12px;white-space:pre-line}
+.report-prompt .question-task{font-weight:700}
+.report-prompt .question-target{color:#146449;text-decoration:underline;text-decoration-color:#d6a039;text-underline-offset:.2em}
