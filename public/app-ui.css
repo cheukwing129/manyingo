@@ -756,3 +756,58 @@ body.app-nav-ready .home-view,body #lessonApp{overflow-wrap:anywhere}
   #masteryDashboard .dashboard-ability-score{font-size:1.375rem}
   #masteryDashboard .dashboard-groups{gap:20px}
 }
+
+/* Keep session progress and cumulative XP in the same reserved top row. */
+body.study-focus #studyFocusBar:has(>.study-xp){
+  grid-template-columns:auto minmax(24px,1fr) auto clamp(145px,30%,350px);
+  background:var(--ui-surface);border-color:var(--ui-border);
+}
+.study-xp{min-width:0;position:relative;color:var(--ui-ink);font:700 13px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.study-xp-line{display:flex;gap:4px;justify-content:space-between;white-space:nowrap}
+.study-xp .xp-track{height:9px;margin:5px 0 0;background:var(--ui-border)}
+.study-xp .xp-track>i{background:linear-gradient(180deg,#ffdb7b,#e49c20);box-shadow:inset 0 1px #fff7}
+.study-xp:has(+#lessonApp){
+  position:sticky;top:0;z-index:55;background:var(--ui-surface);padding:10px 16px;
+  border-bottom:1px solid var(--ui-border);margin:0 auto;width:min(100%,640px);
+}
+@media(max-width:460px){
+  body.study-focus #studyFocusBar:has(>.study-xp){gap:7px;padding-inline:10px;grid-template-columns:auto minmax(16px,1fr) auto minmax(130px,44%)}
+  #studyFocusBar .study-xp{font-size:11px}
+  #studyFocusBar .study-progress-text{white-space:nowrap;min-width:0}
+}
+@media(min-width:900px) and (min-height:520px){
+  .study-xp:has(+#lessonApp){width:100%;padding-inline:0;background:var(--ui-surface)}
+  .study-xp+#lessonApp .lesson-content>.lesson-question{top:64px;max-height:calc(100dvh - 174px - env(safe-area-inset-bottom,0px))}
+}
+:is(#quiz #answers,#lessonApp #lessonOptions)>.option{
+  --edge:color-mix(in srgb,var(--ui-border) 86%,var(--ui-text));
+  border-radius:16px;box-shadow:0 4px var(--edge),0 6px 10px #133a3710;
+  transition:transform .12s ease,box-shadow .12s ease,border-color .15s,background-color .15s;
+}
+:is(#quiz #answers,#lessonApp #lessonOptions)>.option.correct{--edge:var(--ui-green-dark)}
+:is(#quiz #answers,#lessonApp #lessonOptions)>.option.wrong{--edge:var(--ui-danger)}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :is(#quiz #answers,#lessonApp #lessonOptions)>.option:enabled:hover{
+    transform:translateY(-2px);box-shadow:0 5px var(--edge),0 9px 15px #123f4014;
+    border-color:var(--ui-green-dark);
+  }
+}
+:is(#quiz #answers,#lessonApp #lessonOptions)>.option:enabled:active{
+  transform:translateY(3px);box-shadow:0 1px var(--edge);
+}
+@media(prefers-reduced-motion:reduce){
+  :is(#quiz #answers,#lessonApp #lessonOptions)>.option:enabled{transform:none!important;transition:none}
+}
+/* Quiet edge washes, behind the opaque reading and choice surfaces. */
+html[data-ui-theme="ink"] body:is(.study-focus,:has(#lessonApp .lesson-question)){isolation:isolate}
+html[data-ui-theme="ink"] #studyFocusBar .study-progress-track i{background:linear-gradient(90deg,#146b64,#39a58a)}
+html[data-ui-theme="ink"] body:is(.study-focus,:has(#lessonApp .lesson-question))::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 0 100%,#51988920,transparent 54%),
+    radial-gradient(ellipse at 100% 0,#eeb95914,transparent 44%),
+    radial-gradient(circle closest-side,#d8a95320 98%,transparent) 94% calc(100% - min(25vh,300px)) / clamp(38px,6vw,90px) clamp(38px,6vw,90px) no-repeat,
+    url("study-hills.svg") bottom center / 100% min(37vh,440px,50vw) no-repeat;
+}
+@media(max-width:760px){
+  html[data-ui-theme="ink"] body:is(.study-focus,:has(#lessonApp .lesson-question))::before{opacity:.52;background-position:0 0,0 0,94% calc(100% - 33vw),bottom center}
+}
