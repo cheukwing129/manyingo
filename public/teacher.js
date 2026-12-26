@@ -39,7 +39,12 @@ function render(){
   title.append(node('b',r.skill+' · '+tiers[r.tier]),node('small',r.id+'　'+({current:'現版',older:'其他版本',unknown:'版本不明'})[kind(r)]+' '+(r.version==='unknown'?'':r.version.slice(3,11))));
   s.append(title,score);
   const body=node('div','','body');
-  body.append(node('p',r.current?r.prompt:'沒有可核對的歷史題面，僅顯示統計。'));
+  const prompt=node('p',r.current?r.prompt:'沒有可核對的歷史題面，僅顯示統計。','report-prompt');
+  if(r.current&&window.ManjingoQuestionPresentation&&/(輔助註釋|詞語註|人物註)：/.test(r.prompt)){
+   // Only render the shared escaped markup, never the raw imported HTML.
+   prompt.innerHTML=window.ManjingoQuestionPresentation.markup(r.prompt);
+  }
+  body.append(prompt);
   if(r.current)body.append(node('p','參考答案　'+r.answer));
   if(r.wrong)body.append(node('p','常見誤選　'+r.wrong.option+'（'+r.wrong.count+' 人）','wrong'));
   if(r.retry){

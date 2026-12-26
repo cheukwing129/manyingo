@@ -37,8 +37,22 @@ test('numbered glosses follow the passage, before the task, with no missing glos
   assert.doesNotMatch(body,/《[^》]*<sup/);
  }
  const example=ui.markup(cards.find(q=>q.id==='p3q007'));
- assert.match(example,/峨冠<sup class="note-ref">1<\/sup>而多髯<sup class="note-ref">2<\/sup>者為東坡<sup class="note-ref">3<\/sup>/);
+ assert.match(example.replace(/<\/?button[^>]*>/g,''),/峨冠<sup class="note-ref">1<\/sup>而多髯<sup class="note-ref">2<\/sup>者為東坡<sup class="note-ref">3<\/sup>/);
  assert.match(example,/1\.<\/b><span>峨冠＝戴着高帽。/);
  const pair=decode(ui.markup(cards.find(q=>q.id==='ad1q027')));
  assert.match(pair,/戰於長勺1」\n「困於所溺2」/);
+});
+
+test('every interactive glossary entry links back to its own passage, including grouped names',()=>{
+ const cards=loadReviewedCatalog().questions.filter(q=>/(輔助註釋|詞語註|人物註)：/.test(q.q));
+ for(const q of cards){
+  const html=ui.markup(q);
+  const ids=type=>Array.from(html.matchAll(new RegExp('class="note-'+type+'" data-note="(\\d+)"','g')),m=>m[1]);
+  assert.deepEqual(new Set(ids('line')),new Set(ids('word')),q.id);
+  assert.ok(ids('word').length,q.id);
+  if(q.id==='cap1q022')assert.deepEqual(ids('word'),['1','1','1','1']);
+  if(q.id==='tr4q011')assert.deepEqual(ids('word'),['1','2','3']);
+ }
+ const unsafe='【閱讀材料】詞語註：字＝<img src=x>。\n「字」\n\n問題：「字」是甚麼？';
+ assert.doesNotMatch(ui.markup(unsafe),/<img/);
 });
