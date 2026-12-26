@@ -609,3 +609,92 @@ body.study-focus #homeToday>.reading-drill{display:none!important}
 @keyframes medal-light{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @keyframes ink-edge{0%{clip-path:inset(0 100% 0 0);opacity:0}30%{opacity:.88}57%{clip-path:inset(0);opacity:.7}100%{clip-path:inset(0 0 0 65%);opacity:0}}
 @keyframes ink-edge-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* Keep a single tab list and content order across device sizes. */
+html:has(body.app-nav-ready:not(.study-focus)){scroll-padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+body.app-nav-ready:not(.study-focus){max-width:840px}
+#masteryDashboard .dashboard-ability-copy span{white-space:normal;font-size:.75rem;line-height:1.6;text-wrap:pretty}
+#masteryDashboard .dashboard-ability-copy strong{font-size:1rem}
+#masteryDashboard .dashboard-groups{align-items:start}
+body.app-nav-ready .home-view,body #lessonApp{overflow-wrap:anywhere}
+@media(max-width:599px){
+  #masteryDashboard .dashboard-groups{grid-template-columns:minmax(0,1fr)}
+  body.app-nav-ready .home-tabs.app-bottom-nav{bottom:max(6px,env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:1024px){
+  html:has(body.app-nav-ready:not(.study-focus)){scroll-padding-bottom:24px}
+  body.app-nav-ready:not(.study-focus){
+    --rail:148px;
+    max-width:1300px;padding-left:calc(var(--rail) + 32px);padding-right:24px;padding-bottom:36px;
+  }
+  body.app-nav-ready .home-tabs.app-bottom-nav{
+    left:max(16px,calc(50% - 634px));top:clamp(20px,15vh,144px);bottom:auto;
+    transform:none;width:var(--rail);grid-template-columns:1fr;
+    max-height:80dvh;overflow-y:auto;
+  }
+  body .app-bottom-nav .home-tab{flex-direction:row;gap:12px;min-height:60px}
+  body .app-bottom-nav .home-tab.active:after{left:4px;bottom:auto;height:22px;width:3px}
+  body .app-bottom-nav .app-nav-label{font-size:15px}
+  #masteryDashboard .dashboard-groups{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  body.app-nav-ready:not(.study-focus) #homeToday:not([hidden]):has(#quiz.hidden){
+    display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);column-gap:20px;align-items:start;
+  }
+  #homeToday #plan{grid-column:1}
+  #homeToday #streakMilestones{grid-column:2;grid-row:1}
+  #homeToday .reading-drill{grid-column:1/-1}
+  body.app-nav-ready:not(.study-focus) #quiz:not(.hidden){max-width:720px;margin-inline:auto}
+  body.app-nav-ready .stage3-footer .question-actions{bottom:0;left:max(180px,calc(50% - 470px))}
+}
+
+/* The document scrolls through answers, the source stays in reach. */
+.reading-return{
+  display:none;margin:0 0 10px auto;padding:8px 12px;min-height:44px;
+  border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-surface);
+  color:var(--ui-green-dark);font:inherit;font-weight:700;cursor:pointer;
+}
+:is(#quiz,#lessonApp) .question-reading{scroll-margin-top:82px}
+:is(#quiz,#lessonApp) .question-reading:focus-visible{outline:3px solid var(--ui-green-dark)}
+@media(max-width:899px),(max-height:519px){
+  :is(#quiz,.lesson-content)>.reading-return{display:block}
+}
+@media(min-width:900px) and (min-height:520px){
+  body.study-focus:has(#quiz .question-reading),body:has(#lessonApp .lesson-question .question-reading){max-width:1220px}
+  body.study-focus:has(#quiz .question-reading) #studyFocusBar{width:min(100%,1188px)}
+  body.study-focus #homeToday #quiz:not(.hidden):has(>.question>.question-reading),
+  #lessonApp .lesson-content:has(>.lesson-question>.question-reading){
+    display:grid;max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+    column-gap:clamp(24px,3vw,44px);align-items:start;
+    grid-template-rows:auto auto auto auto 1fr auto;
+  }
+  :is(#quiz,.lesson-content)>:is(.question,.lesson-question):has(>.question-reading){display:contents}
+  :is(#quiz,.lesson-content):has(>.question>.question-reading,>.lesson-question>.question-reading)>*,
+  :is(#quiz,.lesson-content) .question-task{grid-column:2;min-width:0}
+  :is(#quiz,.lesson-content) .question-task{margin-bottom:18px}
+  :is(#quiz,.lesson-content) :is(.question,.lesson-question)>.question-reading{
+    grid-column:1;grid-row:1/6;position:sticky;top:82px;overflow-y:auto;
+    max-height:calc(100dvh - 182px - env(safe-area-inset-bottom,0px));
+    scrollbar-gutter:stable;padding:22px;margin:0;font-size:1.125rem;line-height:1.95;
+  }
+  #lessonApp .lesson-question>.question-reading{top:20px;max-height:calc(100dvh - 120px - env(safe-area-inset-bottom,0px))}
+  :is(#quiz,.lesson-content):has(.question-reading)>.question-footer{grid-row:6}
+}
+
+/* Passage challenges retain navigation, unlike focused practice. */
+@media(min-width:1024px){
+  #stage3Reading .stage3-footer{height:calc(96px + env(safe-area-inset-bottom,0px))}
+  #stage3Reading #stage3Feedback{scroll-margin-bottom:96px}
+}
+@media(min-width:1024px) and (min-height:520px){
+  #stage3Reading .stage3-question-motion{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+    column-gap:24px;grid-template-rows:auto auto auto auto 1fr;align-items:start;
+  }
+  #stage3Reading .stage3-question-motion>*{grid-column:2;min-width:0}
+  #stage3Reading .stage3-passage{
+    grid-column:1;grid-row:1/6;position:sticky;top:20px;overflow-y:auto;
+    max-height:calc(100dvh - 120px - env(safe-area-inset-bottom,0px));margin:0;
+  }
+}
+@media(max-width:1023px),(max-height:519px){
+  #stage3Reading .reading-return{display:block;margin:8px 0 8px auto}
+}

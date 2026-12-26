@@ -191,6 +191,26 @@ async function responsiveAction(cdp){
   }
   await cdp.call('Emulation.setDeviceMetricsOverride',currentDevice==='mobile'?{width:390,height:844,deviceScaleFactor:3,mobile:true,screenWidth:390,screenHeight:844}:{width:1280,height:900,deviceScaleFactor:1,mobile:false});
 }
+async function responsiveResults(cdp){
+  const widths=[320,375,390,430,600,768,820,1024,1180,1440,1920];
+  for(const width of widths){
+    const height=width===1180?820:900;
+    await cdp.call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    const layout=await evaluate(cdp,`(()=>{
+      const nav=document.querySelector('.home-tabs');
+      const panel=document.querySelector('#masteryDashboard');
+      const groups=panel.querySelector('.dashboard-groups');
+      const n=nav.getBoundingClientRect(),p=panel.getBoundingClientRect();
+      return {columns:getComputedStyle(groups).gridTemplateColumns.split(' ').length,
+        side:n.right<=p.left,bottom:n.top>innerHeight-110};
+    })()`);
+    check(layout.columns===(width<600?1:width<1024?2:3),'results columns at '+width);
+    check(width>=1024?layout.side:layout.bottom,'navigation placement at '+width);
+    await waitFor(cdp,`document.querySelector('.home-tabs').getAttribute('aria-orientation')==='${width>=1024?'vertical':'horizontal'}'`,'tab orientation');
+    await noHorizontalOverflow(cdp,'results at '+width);
+  }
+  await cdp.call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+}
 async function acceptDevice(cdp,metrics){
   const report={device:currentDevice,metrics,homeAnswers:0,lessonAnswers:0};
   acceptanceReport.devices.push(report);
@@ -234,6 +254,7 @@ async function acceptDevice(cdp,metrics){
     await waitFor(cdp,`document.querySelector('[data-home-tab="${view}"]')?.getAttribute('aria-selected')==='true'&&!document.querySelector('[data-home-view="${view}"]').hidden&&!!document.querySelector(${JSON.stringify(selector)})&&!document.querySelector('[data-home-view="${view}"] .home-view-loading')`,view+' rendered');
     if(view==='results')check(await evaluate(cdp,'window.ManjingoMasteryDashboard.build().attempted>0'),'results lost answer evidence');
     if(view==='results'){
+      if(currentDevice==='desktop'&&!report.responsiveResults){await responsiveResults(cdp);report.responsiveResults=true;}
       const clearance=await evaluate(cdp,`(()=>{
         const ring=document.querySelector('#masteryDashboard .dashboard-overall');
         const value=ring.querySelector('strong'),saved=value.textContent;
@@ -266,11 +287,13 @@ async function acceptDevice(cdp,metrics){
   await press(cdp,'#passageSetStart');
   report.stage3Answers=0;
   while(report.stage3Answers<3){
+    // Touch only after the incoming passage has finished moving.
+    await evaluate(cdp,"Promise.all(document.querySelector('.stage3-question-motion').getAnimations().map(a=>a.finished)).then(()=>true)");
     const actionBefore=await actionGeometry(cdp,'#stage3Next');
     await answerVisible(cdp,'stage3',report.stage3Answers===0);
     await stableAction(cdp,'#stage3Next',actionBefore,'reading challenge');
     await expandedFeedback(cdp,'#stage3Feedback','#stage3Next');
-    const clearNav=await evaluate(cdp,"document.querySelector('#stage3Next').closest('.question-actions').getBoundingClientRect().bottom<=document.querySelector('.home-tabs').getBoundingClientRect().top");
+    const clearNav=await evaluate(cdp,"(()=>{const bar=document.querySelector('#stage3Next').closest('.question-actions').getBoundingClientRect(),nav=document.querySelector('.home-tabs').getBoundingClientRect();return bar.bottom<=nav.top||bar.left>=nav.right})()");
     check(clearNav,'reading action overlaps primary navigation');
     if(report.stage3Answers===0)await screenshot(cdp,'reading-feedback');
     await press(cdp,'#stage3Next');report.stage3Answers++;
@@ -328,9 +351,16 @@ async function acceptDevice(cdp,metrics){
     if(context){
       sawContext=true;
       check(await evaluate(cdp,"document.querySelector('.question-reading').textContent.includes('三顧臣於草廬')"),'missing antecedent in rendered reading');
-      for(const width of [320,768,1024,1440]){
+      for(const width of [320,768,899,900,1024,1440]){
         await cdp.call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
         await noHorizontalOverflow(cdp,'long context '+width);
+        const aligned=await evaluate(cdp,`(()=>{
+          const source=document.querySelector('.lesson-question .question-reading');
+          const text=source.getBoundingClientRect(),task=document.querySelector('.question-task').getBoundingClientRect();
+          return innerWidth>=900 ? text.right<task.left && getComputedStyle(source).position==='sticky'
+            : text.bottom<=task.top+1;
+        })()`);
+        check(aligned,'reading and task placement at '+width);
       }
       await cdp.call('Emulation.setDeviceMetricsOverride',currentDevice==='mobile'?{width:390,height:844,deviceScaleFactor:3,mobile:true}:{width:1280,height:900,deviceScaleFactor:1,mobile:false});
       await screenshot(cdp,'question-context');
@@ -446,7 +476,7 @@ async function acceptMascot(cdp){
   await cdp.call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   check(await evaluate(cdp,"Array.from(document.querySelectorAll('.feedback-mascot,.feedback-mascot img,.session-summary-icon,.session-summary-icon img')).every(el=>getComputedStyle(el).animationName==='none')"),'reduced motion did not stop mascot movement');
   await cdp.call('Emulation.setEmulatedMedia',{features:[]});
-  for(const width of [320,768,1024,1440]){
+  for(const width of [320,768,899,900,1024,1440]){
     await cdp.call('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:false});
     await evaluate(cdp,'new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
     await noHorizontalOverflow(cdp,'mascot at '+width+'px');

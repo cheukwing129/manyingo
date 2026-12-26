@@ -126,7 +126,14 @@ function renderQuestion(){
  if(!root.ManjingoFeedbackUI)root.ManjingoHomeRuntime?.prewarmStudy?.()?.catch(()=>{});
  const host=ensureHost();if(!host||!session)return false;if(session.index>=session.questions.length){renderSummary();return true;}
  const question=session.questions[session.index],meta=skillMeta(skillId(question)),position=session.index+1,total=session.questions.length,percent=Math.round(position/total*100),set=session.passageSet||root.ManjingoContent?.passageSets?.find(s=>s.id===question.passageSetId),passage=set&&set.passageText||question.passageText||'',title=set&&set.title||'閱讀材料',source=set&&set.source||'',prompt=question.prompt||String(question.q||'').replace(/^【閱讀材料】[\s\S]*?\n\n問題：/,'');session.answered=false;questionStartedAt=Date.now();
- host.innerHTML='<div class="stage3-question-motion"><div class="stage3-progress"><strong>'+position+' / '+total+' · '+esc(meta.label)+'</strong><div class="stage3-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'"><i style="width:'+percent+'%"></i></div></div><details class="stage3-passage" open><summary>'+esc(title)+(source?'<span class="stage3-source">'+esc(source)+'</span>':'')+'</summary><div>'+highlightedPassage(passage,question.targetText)+'</div></details><div class="stage3-prompt">'+esc(prompt)+'</div><div id="stage3Options">'+(question.type==='choice'&&Array.isArray(question.o)?question.o:[]).map((option,index)=>'<button class="stage3-option" type="button" data-stage3-option="'+index+'">'+esc(option)+'</button>').join('')+'</div><div id="stage3Feedback" aria-live="polite"></div></div><div class="question-footer stage3-footer"><div class="question-actions"><button class="action stage3-next" id="stage3Next" type="button" disabled>'+(position>=total?'查看能力表現':'下一題')+'</button></div></div>';
+ host.innerHTML='<div class="stage3-question-motion"><div class="stage3-progress"><strong>'+position+' / '+total+' · '+esc(meta.label)+'</strong><div class="stage3-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'"><i style="width:'+percent+'%"></i></div></div><details class="stage3-passage" open><summary>'+esc(title)+(source?'<span class="stage3-source">'+esc(source)+'</span>':'')+'</summary><div>'+highlightedPassage(passage,question.targetText)+'</div></details><div class="stage3-prompt">'+esc(prompt)+'</div><button class="reading-return" type="button">↑ 返回原文</button><div id="stage3Options">'+(question.type==='choice'&&Array.isArray(question.o)?question.o:[]).map((option,index)=>'<button class="stage3-option" type="button" data-stage3-option="'+index+'">'+esc(option)+'</button>').join('')+'</div><div id="stage3Feedback" aria-live="polite"></div></div><div class="question-footer stage3-footer"><div class="question-actions"><button class="action stage3-next" id="stage3Next" type="button" disabled>'+(position>=total?'查看能力表現':'下一題')+'</button></div></div>';
+ const back=host.querySelector(".reading-return");
+ if(back)back.addEventListener("click",()=>{
+  const source=host.querySelector(".stage3-passage");
+  source.open=true;
+  source.querySelector("summary").focus({preventScroll:true});
+  source.scrollIntoView({block:"start",behavior:"instant"});
+ });
  if(question.type==='reorder'){const reorder=root.ManjingoReorderQuestionV1,options=root.document.getElementById('stage3Options');if(!reorder||typeof reorder.mount!=='function'||!reorder.mount(options,{...question,passageText:null},answerValue)){if(options)options.innerHTML='<div class="stage3-feedback wrong">排序翻譯元件尚未載入，請重新整理後再試。</div>';return false;}}
  else host.querySelectorAll('[data-stage3-option]').forEach(button=>button.addEventListener('click',()=>answerQuestion(Number(button.getAttribute('data-stage3-option')))));return true;
 }
@@ -157,7 +164,7 @@ function answerValue(selected,optionIndex){
   if(root.ManjingoFeedbackUI)addCoach();
   else root.ManjingoHomeRuntime?.prewarmStudy?.()?.then(addCoach).catch(()=>{});
  }
- const next=root.document.getElementById('stage3Next');if(next){next.disabled=false;next.addEventListener('click',()=>{session.index+=1;renderQuestion();});}return correct;
+ const next=root.document.getElementById('stage3Next');if(next){next.disabled=false;next.addEventListener('click',()=>{session.index+=1;renderQuestion();ensureHost().scrollIntoView?.({block:'start',behavior:'instant'});});}return correct;
 }
 function renderSummary(){
  const host=ensureHost();if(!host||!session)return false;const completed=session,summary=summarizeResults(completed.attempts),state=readState(),setMode=completed.mode==='passage-set',nextState=completed.reading?{...state,bestReadingScore:Math.max(state.bestReadingScore,summary.correct)}:setMode?{...state,bestSetScore:Math.max(state.bestSetScore,summary.correct)}:{...state,bestScore:Math.max(state.bestScore,summary.correct)},wrong=completed.attempts.filter(attempt=>!attempt.correct);writeState(nextState);
