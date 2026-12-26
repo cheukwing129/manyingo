@@ -200,12 +200,16 @@ async function acceptDevice(cdp,metrics){
   for(let i=0;i<24;i++){
     if(await evaluate(cdp,"!!document.querySelector('#quiz .done')"))break;
     const actionBefore=await actionGeometry(cdp,'#next');
-    await answerVisible(cdp,'home',i%3===0);
+    await answerVisible(cdp,'home',i%4===0);
+    if(i===3){
+      check(await evaluate(cdp,"document.querySelector('#feedback')?.dataset.combo==='3' && getComputedStyle(document.querySelector('.ink-sky')).pointerEvents==='none'"),'three-answer celebration must leave controls usable');
+    }
     await stableAction(cdp,'#next',actionBefore,'home question '+i);
     if(i===1)await waitFor(cdp,"!!document.querySelector('#feedback .xp-answer-growth')",'answer XP progress');
     report.homeAnswers++;
     if(i===0){await expandedFeedback(cdp,'#feedback','#next');await screenshot(cdp,'answer-feedback');await responsiveAction(cdp);}
     await press(cdp,'#next');
+    if(i===3)check(await evaluate(cdp,"!document.querySelector('.ink-sky')"),'celebration leaked into the next question');
   }
   await waitFor(cdp,"!!document.querySelector('#quiz .done')&&!document.body.classList.contains('study-focus')",'home completion');
   check(report.homeAnswers>0,'home session contained no answers');
@@ -313,6 +317,8 @@ async function acceptDevice(cdp,metrics){
     check(await evaluate(cdp,"!!document.querySelector('#lessonFeedback .feedback-xp')&&!!document.querySelector('#lessonFeedback .feedback-mascot')"),'lesson lacks XP/mascot feedback');
     check(await evaluate(cdp,"getComputedStyle(document.querySelector('#lessonOptions .option.correct'),'::before').content.includes('✓')"),'touch answer mark is hidden by keyboard hints');
     await cdp.call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+    await waitFor(cdp,"!document.querySelector('.ink-sky')",'reduced motion clears active celebration',600);
+    check(await evaluate(cdp,"(ManjingoSessionSummary.reward(document.createElement('div'),5),!document.querySelector('.ink-sky'))"),'reduced motion created a particle layer');
     check(await evaluate(cdp,"Array.from(document.querySelectorAll('.lesson-question,#lessonOptions,.feedback-xp,.feedback-mascot img')).every(e=>getComputedStyle(e).animationName==='none')"),'reduced motion still animates');
     await cdp.call('Emulation.setEmulatedMedia',{features:[]});
     // Activate the fixed control with a real keyboard event.

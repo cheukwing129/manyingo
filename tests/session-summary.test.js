@@ -153,3 +153,29 @@ test('a rounded 100 percent with an actual wrong answer never uses the perfect-s
  const html=summary.markup({answered:200,correct:199,unlockedStages:[]});
  assert.match(html,/v2\/complete\.svg/);assert.doesNotMatch(html,/全對！太棒了！/);
 });
+
+test('answer milestones count one verdict per question and reset after a miss or restart',()=>{
+ summary.reset({page:'lesson'});
+ function answer(correct){
+  const feedback={dataset:{},classList:{contains:name=>name===(correct?'correct':'wrong')},textContent:correct?'答對了！':'這題答錯了'};
+  summary.countFeedback(feedback);
+  feedback.textContent+=' 本題獲得：10 XP';
+  summary.countFeedback(feedback);
+  return feedback.dataset.combo;
+ }
+ for(let n=1;n<=11;n++)assert.equal(answer(true),[3,5,10].includes(n)?String(n):undefined);
+ assert.equal(summary.snapshot().answered,11);
+ assert.equal(summary.snapshot().xp,110);
+ answer(false);
+ assert.equal(summary.snapshot().run,0);
+ assert.equal(answer(true),undefined);
+ assert.equal(summary.reset({page:'home'}).run,0);
+});
+
+test('only a complete perfect result receives a seal, rings retain the actual ratio',()=>{
+ const view=(correct,answered)=>summary.markup({correct,answered,unlockedStages:[]});
+ assert.match(view(3,3),/class="ink-seal"/);
+ assert.match(view(3,4),/stroke-dasharray="75 100"/);
+ assert.doesNotMatch(view(199,200),/class="ink-seal"/);
+ assert.doesNotMatch(view(0,0),/ink-seal|ink-ring/);
+});
