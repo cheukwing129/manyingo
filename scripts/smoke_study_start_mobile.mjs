@@ -233,6 +233,29 @@ async function acceptDevice(cdp,metrics){
     const selector={results:'#masteryDashboard .dashboard-hero',weakness:'#weaknessPanel .weak-head',path:'#learningPath'}[view];
     await waitFor(cdp,`document.querySelector('[data-home-tab="${view}"]')?.getAttribute('aria-selected')==='true'&&!document.querySelector('[data-home-view="${view}"]').hidden&&!!document.querySelector(${JSON.stringify(selector)})&&!document.querySelector('[data-home-view="${view}"] .home-view-loading')`,view+' rendered');
     if(view==='results')check(await evaluate(cdp,'window.ManjingoMasteryDashboard.build().attempted>0'),'results lost answer evidence');
+    if(view==='results'){
+      const clearance=await evaluate(cdp,`(()=>{
+        const ring=document.querySelector('#masteryDashboard .dashboard-overall');
+        const value=ring.querySelector('strong'),saved=value.textContent;
+        let gap=Infinity;
+        try{
+          for(const sample of ['2 / 49','49 / 49']){
+            value.textContent=sample;
+            const rect=ring.getBoundingClientRect();
+            const radius=rect.width/2-parseFloat(getComputedStyle(ring).borderLeftWidth);
+            const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+            for(const child of ring.children){
+              const box=child.getBoundingClientRect();
+              const dx=Math.max(cx-box.left,box.right-cx);
+              const dy=Math.max(cy-box.top,box.bottom-cy);
+              gap=Math.min(gap,radius-Math.hypot(dx,dy));
+            }
+          }
+        }finally{value.textContent=saved}
+        return gap;
+      })()`);
+      check(clearance>=4,'mastery ring text touches border: '+clearance);
+    }
     await noHorizontalOverflow(cdp,view);
     await screenshot(cdp,view);
   }
