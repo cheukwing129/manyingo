@@ -184,7 +184,7 @@ async function responsiveAction(cdp){
     await cdp.call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
     await evaluate(cdp,'new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
     const action=await expandedFeedback(cdp,'#feedback','#next');
-    const available=await evaluate(cdp,'Math.min(600,document.documentElement.clientWidth-32)');
+    const available=await evaluate(cdp,"innerWidth>=900 ? document.querySelector('#answers').getBoundingClientRect().width : Math.min(600,document.documentElement.clientWidth-32)");
     check(action.visible&&action.width>=available-1&&action.height>=48,'action inaccessible at '+width+'px: '+JSON.stringify(action));
     await noHorizontalOverflow(cdp,'feedback at '+width+'px');
     await screenshot(cdp,'fixed-action-'+width);
@@ -351,14 +351,28 @@ async function acceptDevice(cdp,metrics){
     if(context){
       sawContext=true;
       check(await evaluate(cdp,"document.querySelector('.question-reading').textContent.includes('三顧臣於草廬')"),'missing antecedent in rendered reading');
-      for(const width of [320,768,899,900,1024,1440]){
+      for(const width of [320,768,899,900,1024,1440,1920]){
         await cdp.call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
         await noHorizontalOverflow(cdp,'long context '+width);
         const aligned=await evaluate(cdp,`(()=>{
           const source=document.querySelector('.lesson-question .question-reading');
           const text=source.getBoundingClientRect(),task=document.querySelector('.question-task').getBoundingClientRect();
-          return innerWidth>=900 ? text.right<task.left && getComputedStyle(source).position==='sticky'
-            : text.bottom<=task.top+1;
+          if(innerWidth<900)return text.bottom<=task.top+1;
+          const answers=document.querySelector('#lessonOptions');
+          const next=document.querySelector('#lessonNext');
+          const measure=()=>[answers,next].flatMap(el=>{
+            const {left,top,width}=el.getBoundingClientRect();
+            return [left,top,width];
+          });
+          const withSource=measure(),parent=source.parentNode;
+          try{
+            source.remove();
+            const withoutSource=measure();
+            return task.bottom<=text.top && text.right<withSource[0] &&
+              getComputedStyle(parent).position==='sticky' &&
+              Math.abs(withSource[0]-withSource[3])<=1 && Math.abs(withSource[2]-withSource[5])<=1 &&
+              withSource.every((v,i)=>Math.abs(v-withoutSource[i])<=1);
+          }finally{parent.prepend(source)}
         })()`);
         check(aligned,'reading and task placement at '+width);
       }
@@ -476,7 +490,7 @@ async function acceptMascot(cdp){
   await cdp.call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   check(await evaluate(cdp,"Array.from(document.querySelectorAll('.feedback-mascot,.feedback-mascot img,.session-summary-icon,.session-summary-icon img')).every(el=>getComputedStyle(el).animationName==='none')"),'reduced motion did not stop mascot movement');
   await cdp.call('Emulation.setEmulatedMedia',{features:[]});
-  for(const width of [320,768,899,900,1024,1440]){
+  for(const width of [320,768,899,900,1024,1440,1920]){
     await cdp.call('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:false});
     await evaluate(cdp,'new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
     await noHorizontalOverflow(cdp,'mascot at '+width+'px');
